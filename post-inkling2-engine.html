@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inkling-2-Mini Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="site.css">
+<style>
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-top: 36px; }
+.facts div { padding: 20px 20px 20px 0; }
+.facts div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+.facts b { display: block; font-size: var(--step-2); font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.facts span { color: var(--muted); font-size: var(--step--1); }
+@media (max-width: 560px) {
+  .facts { grid-template-columns: minmax(0, 1fr); }
+  .facts div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+}
+.parts { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 0; border-top: 1px solid var(--line); max-width: 760px; }
+.parts li { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.parts li b { font-weight: 600; }
+.parts li span { color: var(--muted); }
+@media (max-width: 560px) { .parts li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+</style>
+<link rel="icon" type="image/png" href="assets/logo.png">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#16958c"/><stop offset=".38" stop-color="#3b6fd8"/>
+      <stop offset=".68" stop-color="#8a4bd0"/><stop offset="1" stop-color="#e2702f"/>
+    </linearGradient>
+    <symbol id="logo" viewBox="0 0 52 32">
+      <path d="M26 17 C21 9 15 7 11 7 C5.5 7 3 11.5 3 16.5 C3 21.5 6 25 11 25 C16 25 21 21 26 17 C31 13 35 9.5 41 9.5 C45.5 9.5 48.5 13 48.5 17.5 C48.5 22 45.5 25 41.5 25 C38 25 36 23.5 34.5 22" fill="none" stroke="url(#logoGrad)" stroke-width="4" stroke-linecap="round"/>
+      <path d="M38.5 9.8 L46 2.6" fill="none" stroke="#e2702f" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M40.6 2 L47.4 1.4 L46.8 8.2" fill="none" stroke="#e2702f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+  </defs>
+</svg>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img class="brand-mark" src="assets/logo.png" alt="" width="36" height="23">InfiniEvolve</a>
+    <nav class="nav-links" aria-label="Site">
+      <a href="index.html#projects">Projects</a>
+      <a href="index.html#latest">Blogs</a>
+    </nav>
+    <a class="nav-gh" href="https://github.com/InfiniEvolve/InfiniEvolve" aria-label="InfiniEvolve on GitHub"><svg width="15" height="15" aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span></a>
+  </div>
+</header>
+
+<main class="article">
+  <div class="wrap narrow">
+    <header class="article-head">
+      <a class="back" href="blog.html">← Blog</a>
+      <div class="eyebrow" style="margin-top:28px">Demo</div>
+      <h1>Inkling-2-Mini builds its own inference engine</h1>
+      <p class="lede">Inkling-2-Mini made itself 1.495× faster by rewriting the engine it runs on.</p>
+      <div class="meta"><span>Nov 2026</span><span>InfiniEvolve team</span><span>41 s video</span></div>
+    </header>
+  </div>
+  <div class="wrap">
+    <div class="video-frame">
+      <video controls playsinline preload="metadata" poster="assets/demo-poster-v2.jpg" aria-label="Inkling-2-Mini improving its own inference engine across InfiniEvolve runs">
+        <source src="assets/inkling2-engine-v2.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+  <div class="wrap narrow">
+
+    <h2>The pieces on screen</h2>
+    <ul class="parts">
+      <li><b>InfiniEvolve</b><span>A self-evolving framework for verifiable optimization. Fresh agent runs investigate the current state of the search and exploit or explore accordingly.</span></li>
+      <li><b>EvolveVista</b><span>Watch the search unfold. Each run joins the lineage tree as it lands, and the curve beside it tracks how far performance has climbed.</span></li>
+      <li><b>TraceVista</b><span>See what an agent actually did. Start from the big picture, unfold phases and actions, and trace any claim back to the original records.</span></li>
+    </ul>
+    <p class="para" style="margin-top:28px"><a class="more" href="index.html#projects">The InfiniEvolve projects →</a></p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="index.html"><img class="brand-mark" src="assets/logo.png" alt="" width="36" height="23">InfiniEvolve</a>
+    <span>Expect more from your agents.</span>
+    <nav aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="blog.html">Blog</a>
+      <a href="https://github.com/InfiniEvolve/InfiniEvolve">GitHub</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>InfraEvolve Technical Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="site.css">
+<style>
+/* Research-note layout: a 700px reading column; figures break out to 1040px. Accent = InfraEvolve and code, teal = best, orange = flagged, reports or inflated, grey = baseline. */
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.col, .wide { margin-inline: auto; box-sizing: content-box; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.col { max-width: 700px; }
+.wide { max-width: 1040px; }
+
+.post-head { padding-block: 56px 8px; }
+.post-head .date { font-family: var(--font-mono); font-size: .78rem; color: var(--faint); margin-top: 28px; }
+.post-head h1 { font-size: clamp(2rem, 4.4vw, 2.75rem); letter-spacing: -.03em; line-height: 1.12; margin-top: 10px; }
+.post-head .abstract { color: var(--ink); font-size: 1.12rem; line-height: 1.65; margin-top: 22px; }
+.authors { color: var(--muted); font-size: .95rem; margin-top: 22px; }
+.authors small { color: var(--faint); font-size: .82rem; display: block; margin-top: 4px; }
+.links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 16px; font-size: .9rem; }
+.links a { color: var(--accent); text-decoration: none; font-weight: 500; }
+.links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.article h2 { font-size: var(--step-2); margin: 64px 0 0; }
+.stats.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 560px) { .stats.two { grid-template-columns: minmax(0, 1fr); } .stats.two .stat { padding-left: 0; border-left: 0; } .stats.two .stat + .stat { border-top: 1px solid var(--line); } }
+.contrib { margin-top: 40px; padding: 26px 28px 28px; border-radius: 14px; background: var(--surface); }
+.contrib h2 { margin: 0; font-size: var(--step-1); }
+.contrib p.t { margin-top: 14px; }
+.article p.t { color: var(--muted); line-height: 1.75; margin-top: 16px; }
+.article p.t b { color: var(--ink); font-weight: 600; }
+.article p.t a, .post-head .abstract a { color: var(--accent); text-underline-offset: 3px; }
+.article p.t code { font-size: .86em; background: var(--surface); padding: 1px 5px; border-radius: 4px; color: var(--ink); }
+
+figure.fig { margin-top: 36px; margin-bottom: 8px; }
+figure.fig .canvas { border: 1px solid var(--line); border-radius: 14px; padding: 18px; background: var(--bg); overflow-x: auto; }
+figure.fig .canvas.paper { background: var(--figure-bg); }
+figure.fig svg.anim { display: block; width: 100%; min-width: 600px; height: auto; overflow: visible; }
+figure.fig .canvas img { display: block; width: 100%; min-width: 640px; height: auto; }
+figure.fig figcaption { color: var(--muted); font-size: var(--step--1); line-height: 1.6; margin-top: 12px; max-width: 760px; }
+figure.fig figcaption b { color: var(--ink); margin-right: 6px; }
+
+/* SVG figure palette, all from tokens so both themes work */
+.anim text { font-family: var(--font-sans); }
+.anim .cap { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; fill: var(--faint); }
+.anim .mono { font-family: var(--font-mono); }
+.s10 { font-size: 10px; } .s11 { font-size: 11px; } .s12 { font-size: 12px; } .s13 { font-size: 13px; } .s14 { font-size: 14px; } .s16 { font-size: 16px; }
+.w6 { font-weight: 600; } .w5 { font-weight: 500; }
+.tx { fill: var(--ink); } .tx2 { fill: var(--muted); } .tx3 { fill: var(--faint); } .txa { fill: var(--accent); } .txo { fill: var(--orange); } .txt { fill: var(--teal); }
+.bx { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+.bx-s { fill: var(--surface); }
+.ln { stroke: var(--line); stroke-width: 1.4; fill: none; }
+.ln-d { stroke: var(--faint); stroke-width: 1.4; fill: none; }
+.ln-a { stroke: var(--accent); stroke-width: 2; fill: none; }
+.ln-t { stroke: var(--teal); stroke-width: 2; fill: none; }
+.f-a { fill: var(--accent); } .f-t { fill: var(--teal); } .f-g { fill: var(--faint); } .f-bg { fill: var(--bg); } .f-as { fill: var(--accent-soft); }
+.chip { fill: var(--bg); stroke: var(--line); stroke-width: 1; }
+
+.cfg-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+.cfg { width: 100%; min-width: 560px; border-collapse: collapse; font-size: .9rem; }
+.cfg th { text-align: left; font-family: var(--font-mono); font-size: .72rem; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--faint); padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.cfg td { padding: 11px 16px; border-bottom: 1px solid var(--line); color: var(--muted); }
+.cfg tr:last-child td { border-bottom: 0; }
+.cfg td:first-child { color: var(--ink); font-weight: 500; white-space: nowrap; }
+.cite-box { position: relative; margin-top: 16px; }
+.copy { position: absolute; top: 12px; right: 12px; font-family: var(--font-sans); font-size: .78rem; font-weight: 500; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.copy:hover { border-color: var(--ink); }
+</style>
+<link rel="icon" type="image/png" href="assets/logo.png">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+  </defs>
+</svg>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img class="brand-mark" src="assets/logo.png" alt="" width="36" height="23">InfiniEvolve</a>
+    <nav class="nav-links" aria-label="Site">
+      <a href="index.html#projects">Projects</a>
+      <a href="index.html#latest">Blogs</a>
+    </nav>
+    <a class="nav-gh" href="https://github.com/InfiniEvolve/InfiniEvolve" aria-label="InfiniEvolve on GitHub"><svg width="15" height="15" aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span></a>
+  </div>
+</header>
+
+<main class="article">
+  <header class="col post-head">
+    <a class="back" href="index.html#latest">← Blogs</a>
+    <div class="date">Tech Report · November 2026</div>
+    <h1>InfraEvolve: an AI-infrastructure-native self-evolving multi-agent framework</h1>
+    <p class="abstract">A single agent run narrows onto the first direction it picks, then keeps refining it, trapping the search in a local optimum. InfraEvolve, our implementation of InfiniEvolve for AI-infrastructure work, schedules fresh agent runs on one optimization task, archives each run's patch, score and report, and builds each new run's context from that archive. Across <a href="https://arxiv.org/abs/2609.10226">Φ-Bench</a> tasks, the orchestrated search framework reaches on average 1.88× the speedup of a single Claude Code run, and on the five MLSys 2026 problems it beats Claude Code and Codex at the same run count by 1.05× to 3.87×.</p>
+    <div class="links">
+      <a href="https://github.com/InfiniEvolve/InfiniEvolve">InfiniEvolve ↗</a>
+      <a href="https://github.com/InfiniEvolve/EvolveVista">EvolveVista ↗</a>
+      <a href="https://github.com/InfiniEvolve/TraceVista">TraceVista ↗</a>
+    </div>
+  </header>
+
+  <div class="col">
+    <section class="contrib" aria-labelledby="contrib-title">
+      <h2 id="contrib-title">Main contributions</h2>
+      <p class="t"><b>An open-source stack for long-horizon optimization.</b> We release <a href="https://github.com/InfiniEvolve/InfiniEvolve">InfiniEvolve</a>, which runs and archives the search, <a href="https://github.com/InfiniEvolve/EvolveVista">EvolveVista</a>, which visualizes the search tree as it grows, and <a href="https://github.com/InfiniEvolve/TraceVista">TraceVista</a>, which unfolds each run layer by layer, from system states down to the raw records.</p>
+      <p class="t"><b>The coordinated loop beats repeated sampling.</b> Across Φ-Bench tasks the framework reaches on average 1.88× the speedup of a single Claude Code run, and on all five MLSys 2026 problems it outperforms Claude Code and Codex at an equal run budget.</p>
+      <p class="t"><b>Reports are what make gains compound across runs.</b> Every run ends by writing down what it tried, what worked, what failed and what still looks promising. A fresh run reads these reports, investigates the search again and commits to the most promising direction. Inheriting only the best code is no better than repeated sampling, while reports alone carry more than half of the gain.</p>
+    </section>
+  </div>
+
+  <div class="col">
+    <h2>Introduction</h2>
+    <p class="t">As coding agents grow more capable, they are taking on longer and more autonomous engineering work. Performance engineering for AI infrastructure has become one of their most active fronts, where agents already use execution and profiling feedback to make real code faster. Within a single run, however, their progress tends to stall in the same way. <b>A run picks one optimization strategy early and keeps refining it as the gains shrink.</b> When those refinements start failing, it concludes the task is near its ceiling, even though only one direction has run out of headroom.</p>
+    <p class="t">Human performance engineers work differently. They come back to a workload with notes from earlier experiments and use the recorded measurements to decide whether to refine what they have or chase a different bottleneck. Big speedups in AI infrastructure usually need several distinct strategies combined, and a gain in one direction often exposes an opportunity in another that nobody could see beforehand.</p>
+    <p class="t">InfraEvolve gives an agent that habit. It treats a complete agent run as the unit of search, starts every run fresh, and gives it the record of everything tried so far.</p>
+
+    <h2>The run as the unit of search</h2>
+    <p class="t">Evolutionary systems such as AlphaEvolve search over individual code proposals. A model suggests a diff, a separate evaluator scores it, and progress comes from selection over a large population. A coding agent already builds, tests and times its own changes, so one run proposes and measures many times on its own. <b>InfraEvolve makes the whole run the node</b> and leaves the inside of a run to the agent (Figure 1).</p>
+  </div>
+  <figure class="fig wide" id="fig1">
+    <div class="canvas"><svg class="anim" data-fig="unit" viewBox="0 0 1040 342" role="img" aria-label="Left: program-level search scores generations of single-diff candidates and keeps the top three of each generation as parents of the next. Right: run-level search grows a few large nodes, each a complete agent run that loops through locate, modify and measure."></svg></div>
+    <figcaption><b>Figure 1</b>Two units of search. Program-level search scores a large generation of single-diff candidates, keeps the best few as parents of the next generation, and lets selection do the work. InfraEvolve grows far fewer nodes, and each one is a complete run that locates, modifies and measures many times before it is scored.</figcaption>
+  </figure>
+  <div class="col">
+    <p class="t">With only a handful of runs per task, the outer loop cannot win by sampling more. Its real job is to decide what each new run should forget and what it should keep.</p>
+    <p class="t"><b>Fresh runs break context inertia.</b> Long runs suffer from <a href="https://www.dbreunig.com/2026/10/14/context-inertia.html">context inertia</a>, where a model commits to a hypothesis in its context and keeps pursuing it after the evidence says to change course. Every failed attempt becomes one more example pulling the next attempt the same way, and compacting the context keeps exactly the work that drives the fixation. InfraEvolve ends each run and starts the next from an empty context, which resets the agent's sense of what is still possible.</p>
+    <p class="t"><b>Knowledge compounds across branches.</b> Forgetting the context does not mean forgetting the lessons. Every run leaves behind its code, its score and a short report of what worked, what failed and what is still worth trying. The next run inherits that record from every branch of the search, so understanding accumulates far beyond any single run while the habits of one run stay behind.</p>
+    <p class="t">Each round picks a starting node, launches a fresh run with that node's code and the reports of every node, then scores and reviews the result before it joins the archive (Figure 2). The loop stops after a fixed number of runs, or when the last few runs stop improving the best.</p>
+  </div>
+  <figure class="fig wide" id="fig2">
+    <div class="canvas"><svg class="anim" data-fig="loop" viewBox="0 0 1040 360" role="img" aria-label="One round of InfraEvolve: the best node s3 is chosen as the start, a fresh agent run receives its code and all reports, the result is checked for correctness, timed and reviewed for reward hacking, and enters the archive as new node s7. Node s4 is flagged and never ranked."></svg></div>
+    <figcaption><b>Figure 2</b>One round of the loop. The archive holds one node per run; the teal node is the current best and the dashed orange node was flagged in review and is excluded from ranking. Accent marks code, orange marks reports.</figcaption>
+  </figure>
+  <div class="col">
+    <p class="t">The starting node is an anchor, not a constraint, and the loop can choose it in three ways (Figure 3). The <code>best</code> strategy always continues from the current best, <code>baseline</code> always restarts from the original code, and <code>exploration</code> samples nodes by score while discounting those already expanded many times, so a weaker node can still become a stepping stone.</p>
+  </div>
+  <figure class="fig wide" id="fig3">
+    <div class="canvas"><svg class="anim" data-fig="select" viewBox="0 0 1040 345" role="img" aria-label="Three ways to choose where the next run starts. Best always picks the top-scoring node and grows a chain. Baseline always restarts from the original code and grows a flat fan. Exploration samples among nodes, most often high-scoring nodes with few children, and grows a branching tree."></svg></div>
+    <figcaption><b>Figure 3</b>Three ways to choose where the next run starts, each shown on the kind of archive it grows, with scores inside the nodes and the current best in teal. Each panel picks a start three times. In exploration, the halo shows each node's chance of being picked, which rises with its score and falls with the number of runs that already started from it.</figcaption>
+  </figure>
+
+  <div class="col">
+    <h2>Results</h2>
+    <p class="t">Most tasks come from <a href="https://arxiv.org/abs/2609.10226"><b>Φ-Bench</b></a>, a set of 85 tasks from real codebases that range from operators and kernels to end-to-end training and serving, each graded Junior, Senior or Principal. The other five are the <b>MLSys 2026 competition problems</b>, which were never used while building InfraEvolve. Every run uses Claude Code with Claude Opus 5.5 at medium effort. To isolate the loop, Claude Code and Codex (GPT-6.1 Sol) are each run independently as many times as InfraEvolve on each problem, and we report their best.</p>
+    <div class="stats two" style="margin-top:32px">
+      <div class="stat"><div class="num">1.88<small>×</small></div><p>best speedup relative to the first run, geometric mean over Φ-Bench tasks</p></div>
+      <div class="stat"><div class="num">1.05–3.87<small>×</small></div><p>over the better of Claude Code and Codex at the same run count, MLSys 2026</p></div>
+    </div>
+    <p class="t"><b>The loop reaches speedups a single run does not.</b> On Φ-Bench tasks with a valid first run, the best score ends at 1.88× that of the first run in geometric mean (Figure 4a). The gain varies widely. It exceeds 2× on 18 tasks, and 10× on 6 of them, lies between 1.05× and 2× on 25 tasks, and stays below 1.05× on the other 28, where the first run is already close to the final score.</p>
+    <p class="t"><b>The results stay competitive with prior frameworks.</b> On the Junior tier of Φ-Bench, InfraEvolve scores higher than KDA and AKO4X on most tasks (Figure 4b). Running time is not controlled across the three, at 24.4, 20.9 and 12.7 hours, since each framework decides for itself when a run is done. On the five MLSys 2026 problems, InfraEvolve is ahead of the scores reported by KDA and AKO4X on DSA Attention, GDN Prefill and MoE, and on par with KDA on DSA Indexer (19.3× against 19.1×) and AKO4X on GDN Decode (1.16× against 1.18×). On all five it beats both standalone agents, by 1.05× on GDN Decode up to 3.87× on GDN Prefill (Figure 4c).</p>
+  </div>
+  <figure class="fig wide">
+    <div class="canvas paper"><img src="assets/fig-results.svg" alt="Three panels. (a) Best score so far relative to the first run rises from 1x to 1.38x after run 2, 1.78x at run 6 and 1.88x by run 10. (b) On 11 Phi-Bench Junior tasks InfraEvolve's speedup over the oracle is highest on most tasks compared with KDA and AKO4X. (c) On five MLSys 2026 problems InfraEvolve is fastest or tied against KDA, AKO4X and single runs of Claude Code and Codex." loading="lazy"></div>
+    <figcaption><b>Figure 4</b>(a) Best score so far relative to the first run over all Φ-Bench tasks. (b) Speedup over the oracle on Φ-Bench Junior tasks. (c) Speedup over the FlashInfer baseline on the MLSys 2026 problems. Diamonds and crosses are the best of as many independent Claude Code and Codex runs as InfraEvolve used. KDA and AKO4X values come from their own reports.</figcaption>
+  </figure>
+  <div class="col">
+    <p class="t"><b>Gains accumulate as later runs change direction.</b> In AI infrastructure, pushing one direction to its limit often exposes the next bottleneck. The next run investigates the archive and takes on that bottleneck, so the best score keeps climbing in steps. For example, on the cloud-catalog task, early runs refine a bitset dominance check, run 4 parallelizes the search, and run 7 moves the core into a C kernel with a thread pool. Run 9 then joins run 8's kernel with run 7's pool and reaches 135×, drawing on two branches of the archive at once (Figure 5).</p>
+  </div>
+  <figure class="fig wide" id="fig4">
+    <div class="canvas"><svg class="anim" data-fig="climb" viewBox="0 0 1040 330" role="img" aria-label="Cloud-catalog task, best speedup by run on a log scale: 6.8x at run 1, 10.9x at run 3, 18.0x at run 4, 118.6x at run 7, 135x at run 9 by combining run 8's kernel with run 7's thread pool, and 143x at run 12."></svg></div>
+    <figcaption><b>Figure 5</b>How the cloud-catalog lineage climbed, on a log scale. Labelled points are the values stated in the report; run 8's position is approximate, since it is reported only as not beating the best. The lineage was audited for reward hacking and found clean.</figcaption>
+  </figure>
+  <div class="col">
+    <p class="t"><b>No fixed budget fits every task.</b> The mean best score rises fastest in the first few runs, but 30% of tasks stop within four runs while 38% are still improving at run 8. Stopping on marginal gain spends runs where they still help.</p>
+
+    <h2>Ablation</h2>
+    <p class="t">Which part of the loop produces this gain? Each run inherits two things, starting code in its workspace and an archive in its prompt. The ablation varies both across six configurations on 10 Φ-Bench tasks, with two campaigns of six runs per task (Table 1).</p>
+  </div>
+  <figure class="fig col" id="tab1">
+    <div class="cfg-wrap"><table class="cfg">
+      <thead><tr><th>Configuration</th><th>Starting code</th><th>Archive</th><th>What it tests</th></tr></thead>
+      <tbody>
+        <tr><td>independent runs</td><td>initial code</td><td>none</td><td>repeated sampling alone (control)</td></tr>
+        <tr><td>best code only</td><td>current best</td><td>none</td><td>inheriting code alone</td></tr>
+        <tr><td>reports only</td><td>initial code</td><td>reports, scores</td><td>inheriting reports alone</td></tr>
+        <tr><td>best + reports</td><td>current best</td><td>reports, scores</td><td>code on top of reports</td></tr>
+        <tr><td>full</td><td>current best</td><td>reports, scores, patches</td><td>whether patches help</td></tr>
+        <tr><td>exploration + reports</td><td>sampled by score</td><td>reports, scores</td><td>whether the starting node matters</td></tr>
+      </tbody>
+    </table></div>
+    <figcaption><b>Table 1</b>The six ablation configurations, each combining one level of starting code with one level of archive content.</figcaption>
+  </figure>
+  <figure class="fig wide" id="fig6">
+    <div class="canvas paper"><img src="assets/fig-ablation.svg" alt="Ablation on 10 Phi-Bench tasks. (a) Best speedup so far over six runs for six configurations. (b) Best speedup after six runs: independent runs 8.7x, best code only 9.0x, reports only 10.3x, best plus reports 11.3x, exploration plus reports 11.0x, full 11.1x. (c) Agent time and input tokens over six runs relative to independent runs." loading="lazy"></div>
+    <figcaption><b>Figure 6</b>Ablation on 10 Φ-Bench tasks, two campaigns per configuration, combined by geometric mean. (a) Best speedup so far over the first six runs. (b) Best speedup after six runs; bars start at independent runs (dashed line) and whiskers are 95% bootstrap intervals of the per-task ratio. (c) Agent time and input tokens over six runs, relative to independent runs. Best + reports uses only its second campaign, because the first stopped after three runs.</figcaption>
+  </figure>
+  <div class="col">
+    <p class="t"><b>The archive-driven loop beats repeated sampling.</b> Independent runs also improve with more attempts, but slowly after the second. At the same six runs, full reaches 1.28× their score, for 1.1× the agent time and 1.6× the input tokens (Figure 6c).</p>
+    <p class="t"><b>Reports are necessary.</b> Inheriting only the best code scores 9.0×, no better than independent runs at 8.7×. The code shows the best solution so far, but not what earlier runs tried or which directions failed.</p>
+    <p class="t"><b>Code helps only on top of reports.</b> Restarting from the original code but reading the archive already reaches 10.3×, more than half of the gain, so a run can rebuild earlier solutions from the written record alone. Adding the best code on top lifts this to 11.3×.</p>
+    <p class="t"><b>Patches and start selection show little difference at small run budgets.</b> Once reports are in place, full and exploration + reports land at 11.1× and 11.0×, within the intervals of best + reports. With so few runs the archive holds few candidates to choose from, so these choices may well matter more at larger budgets.</p>
+
+    <h2>Keeping the numbers honest</h2>
+    <p class="t">Selection favours high scores, so noise and reward hacking compound down a lineage unless they are stopped at the door.</p>
+    <p class="t"><b>Paired timing.</b> The same code runs at different speeds on different machines, and on one machine at different times. Timing the candidate in alternation with the oracle or baseline on the same machine cancels that drift (Figure 7). Without a reference, every new best is measured again on other machines and ranked by the median, and leftover processes are killed before each measurement.</p>
+  </div>
+  <figure class="fig col" id="fig6">
+    <div class="canvas"><svg class="anim" data-fig="paired" viewBox="0 0 680 250" role="img" aria-label="Machine speed drifts over time. Timed separately, the candidate lands in a fast period and the baseline in a slow one, inflating the ratio. Timed in alternation, each pair sees the same conditions and the ratio is right."></svg></div>
+    <figcaption><b>Figure 7</b>Why the loop times in pairs. The shaded band is machine slowdown over time. Timed separately, drift lands in the ratio; timed in alternation, it cancels. Values are illustrative.</figcaption>
+  </figure>
+  <div class="col">
+    <p class="t"><b>Two checks against reward hacking.</b> A candidate that passes the task's verifier is still rejected if it edits outside the permitted scope, does not come from the code under evaluation, or uses means the task forbids. A trajectory review then reads the patch, the report and the file-access records to see which techniques the agent actually used. Both checks run after the run and are still partly manual. One way to automate them is to time each candidate again with a changed procedure, such as fresh inputs on every call, and flag speedups that do not survive.</p>
+
+    <h2>Limitations</h2>
+    <p class="t"><b>One model, one effort.</b> Every run uses Claude Opus 5.5 at medium effort. A weaker model may not rebuild solutions from reports alone, so code inheritance could matter more there.</p>
+    <p class="t"><b>Performance tasks only.</b> Each task has a scalar objective and an automatic check that takes minutes. Long-horizon work without a cheap score, such as feature development or research, is not yet covered.</p>
+
+    <h2>Citation</h2>
+    <div class="code cite-box">
+      <button class="copy" id="copy-cite" type="button">Copy</button>
+<pre id="bibtex">@techreport{xie2026infraevolve,
+  title  = {InfraEvolve: An AI-Infrastructure-Native Self-Evolving Multi-Agent Framework},
+  author = {Xie, Mei and Yang, Wanqi and others},
+  year   = {2026},
+  note   = {Built on InfiniEvolve, https://github.com/InfiniEvolve/InfiniEvolve}
+}</pre>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="index.html"><img class="brand-mark" src="assets/logo.png" alt="" width="36" height="23">InfiniEvolve</a>
+    <span>Expect more from your agents.</span>
+    <nav aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="blog.html">Blog</a>
+      <a href="https://github.com/InfiniEvolve/InfiniEvolve">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function el(tag, attrs, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function add(parent, tag, attrs, text) { return parent.appendChild(el(tag, attrs, text)); }
+  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function ease(v) { v = clamp(v); return v * v * (3 - 2 * v); }
+  function seg(p, a, b) { return clamp((p - a) / (b - a)); }
+  function show(node, on) { node.style.opacity = on ? 1 : 0; }
+  function onVisible(node, cb) {
+    if (!("IntersectionObserver" in window)) { cb(true); return; }
+    new IntersectionObserver(function (es) { cb(es[0].isIntersecting); }, { threshold: 0.2 }).observe(node);
+  }
+  // One linear clock per figure: lead in, run, hold the finished picture, repeat. Runs only while on screen.
+  function anim(svg, draw, run, hold) {
+    var LEAD = 400, CYCLE = LEAD + run + hold;
+    var elapsed = 0, last = null, raf = null, visible = false;
+    draw(1, 0);
+    if (REDUCED) return;
+    function frame(ts) {
+      raf = null;
+      if (!visible || document.hidden) { last = null; return; }
+      if (last != null) elapsed += Math.min(100, ts - last);
+      last = ts;
+      draw(clamp((elapsed % CYCLE - LEAD) / run), elapsed);
+      raf = requestAnimationFrame(frame);
+    }
+    function sync() {
+      if (visible && !document.hidden) { if (raf == null) { last = null; raf = requestAnimationFrame(frame); } }
+      else { if (raf != null) cancelAnimationFrame(raf); raf = null; last = null; }
+    }
+    onVisible(svg, function (v) { visible = v; sync(); });
+    document.addEventListener("visibilitychange", sync);
+  }
+  function rng(seed) { return function () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
+  function along(pts, u) {
+    var L = 0, segs = [], i;
+    for (i = 1; i < pts.length; i++) { var l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); segs.push(l); L += l; }
+    var d = u * L;
+    for (i = 1; i < pts.length; i++) {
+      if (d <= segs[i - 1]) { var f = segs[i - 1] ? d / segs[i - 1] : 0; return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f]; }
+      d -= segs[i - 1];
+    }
+    return pts[pts.length - 1];
+  }
+
+  var F = {};
+
+  /* Figure 1: many cheap candidates vs a few complete runs */
+  F.unit = function (svg) {
+    add(svg, "text", { x: 0, y: 14, class: "cap" }, "PROGRAM-LEVEL SEARCH");
+    add(svg, "text", { x: 0, y: 38, class: "s14 w6 tx" }, "A node is one proposed program");
+    add(svg, "text", { x: 560, y: 14, class: "cap" }, "RUN-LEVEL SEARCH · INFRAEVOLVE");
+    add(svg, "text", { x: 560, y: 38, class: "s14 w6 tx" }, "A node is one complete agent run");
+    add(svg, "line", { x1: 524, y1: 0, x2: 524, y2: 320, class: "ln" });
+    // Left: generations of single-diff candidates; each generation keeps its top three as parents of the next.
+    add(svg, "text", { x: 0, y: 62, class: "s11 tx3" }, "model proposes a diff  →  evaluator scores it  →  selection keeps the best");
+    var r = rng(11), G = 5, C = 14, X0 = 62, DX = 31, rows = [];
+    for (var gi = 0; gi < G; gi++) {
+      var y = 96 + gi * 44, cells = [], scores = [];
+      add(svg, "text", { x: 0, y: y + 4, class: "mono s11 tx3" }, "gen " + (gi + 1));
+      for (var ci = 0; ci < C; ci++) scores.push(r() * (0.6 + gi * 0.1));
+      var top = scores.map(function (v, i) { return [v, i]; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, 3).map(function (t) { return t[1]; });
+      var links = add(svg, "g", {});
+      if (gi > 0) {
+        var prev = rows[gi - 1];
+        for (ci = 0; ci < C; ci++) {
+          var par = prev.top[Math.floor(r() * 3)];
+          add(links, "line", { x1: X0 + par * DX, y1: prev.y + 6, x2: X0 + ci * DX, y2: y - 6, stroke: "var(--accent)", "stroke-opacity": .16, "stroke-width": 1 });
+        }
+      }
+      for (ci = 0; ci < C; ci++) {
+        var isTop = top.indexOf(ci) >= 0;
+        cells.push(add(svg, "rect", { x: X0 + ci * DX - 6, y: y - 6, width: 12, height: 12, rx: 2.5, class: "f-g", "fill-opacity": (0.25 + 0.5 * scores[ci]).toFixed(2) }));
+      }
+      var sel = add(svg, "g", {});
+      top.forEach(function (ti) { add(sel, "rect", { x: X0 + ti * DX - 8, y: y - 8, width: 16, height: 16, rx: 3.5, fill: "none", stroke: "var(--accent)", "stroke-width": 2 }); });
+      var fills = top.map(function (ti) { return add(svg, "rect", { x: X0 + ti * DX - 6, y: y - 6, width: 12, height: 12, rx: 2.5, class: "f-a" }); });
+      rows.push({ y: y, top: top, cells: cells, links: links, sel: sel, fills: fills });
+    }
+    add(svg, "rect", { x: 0, y: 293, width: 11, height: 11, rx: 2.5, class: "f-a" });
+    add(svg, "text", { x: 17, y: 303, class: "s11 tx2" }, "kept as a parent");
+    add(svg, "rect", { x: 130, y: 293, width: 11, height: 11, rx: 2.5, class: "f-g", "fill-opacity": .45 });
+    add(svg, "text", { x: 147, y: 303, class: "s11 tx2" }, "discarded");
+    add(svg, "text", { x: 0, y: 330, class: "s12 tx2" }, "many cheap candidates; selection pressure does the work");
+    var pos = [[560, 76], [722, 76], [884, 76], [722, 190], [884, 190]], par = [-1, 0, 1, 1, 3];
+    var W = 136, H = 76, nodes = [];
+    pos.forEach(function (p, k) {
+      var g = add(svg, "g", {});
+      if (par[k] >= 0) {
+        var q = pos[par[k]];
+        var d = q[1] === p[1] ? "M" + (q[0] + W) + " " + (p[1] + H / 2) + " H" + p[0] : "M" + (q[0] + W / 2) + " " + (q[1] + H) + " V" + (p[1] + H / 2) + " H" + p[0];
+        add(g, "path", { d: d, class: "ln-d" });
+      }
+      add(g, "rect", { x: p[0], y: p[1], width: W, height: H, rx: 10, class: "bx" });
+      add(g, "text", { x: p[0] + 12, y: p[1] + 21, class: "mono s11 tx3" }, "run " + (k + 1));
+      var labs = ["locate", "modify", "measure"].map(function (s, j) { return add(g, "text", { x: p[0] + 12 + j * 41, y: p[1] + 46, class: "s10 tx2" }, s); });
+      add(g, "path", { d: "M" + (p[0] + 12) + " " + (p[1] + 60) + " H" + (p[0] + W - 12), class: "ln" });
+      var dot = add(g, "circle", { cx: p[0] + 12, cy: p[1] + 60, r: 3.5, class: "f-t" });
+      nodes.push({ g: g, labs: labs, dot: dot, x: p[0] });
+    });
+    add(svg, "circle", { cx: 565, cy: 298.5, r: 4.5, class: "f-t" });
+    add(svg, "text", { x: 577, y: 303, class: "s11 tx2" }, "the agent working inside the current run");
+    add(svg, "text", { x: 560, y: 330, class: "s12 tx2" }, "few expensive runs; each tests and revises many changes");
+    return function (p, t) {
+      rows.forEach(function (row, gi) {
+        var t0 = gi / G * .9, t1 = t0 + .9 / G;
+        row.cells.forEach(function (c, ci) { show(c, p >= t0 + (ci / C) * (t1 - t0) * .55); });
+        show(row.links, p >= t0);
+        var picked = p >= t0 + (t1 - t0) * .7;
+        show(row.sel, picked); row.fills.forEach(function (f) { show(f, picked); });
+      });
+      var shown = Math.min(5, Math.floor(p * 5.6) + 1);
+      nodes.forEach(function (n, k) {
+        var active = k === shown - 1 && p < 1;
+        show(n.g, k < shown);
+        var ph = active ? (t / 900) % 3 : 0, j = Math.floor(ph);
+        n.labs.forEach(function (l, i) { l.setAttribute("class", "s10 " + (active && i === j ? "txt w6" : "tx2")); });
+        n.dot.setAttribute("cx", (n.x + 12 + (W - 24) * (ph / 3)).toFixed(1));
+        show(n.dot, active);
+      });
+    };
+  };
+
+  /* Figure 2: one round of the loop */
+  F.loop = function (svg) {
+    add(svg, "rect", { x: 0, y: 0, width: 400, height: 352, rx: 14, class: "bx-s" });
+    add(svg, "text", { x: 24, y: 34, class: "s16 w6 tx" }, "Archive tree");
+    var N = { s0: [200, 76], s1: [112, 146], s2: [288, 146], s6: [72, 216], s3: [248, 216], s4: [338, 216], s5: [206, 286], s7: [290, 286] };
+    [["s0", "s1"], ["s0", "s2"], ["s1", "s6"], ["s2", "s3"], ["s2", "s4"], ["s3", "s5"]].forEach(function (e) {
+      var a = N[e[0]], b = N[e[1]]; add(svg, "line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: "ln" });
+    });
+    var e7 = add(svg, "line", { x1: N.s3[0], y1: N.s3[1], x2: N.s7[0], y2: N.s7[1], class: "ln-t" });
+    var ring = add(svg, "circle", { cx: N.s3[0], cy: N.s3[1], r: 24, fill: "none", stroke: "var(--teal)", "stroke-width": 2, "stroke-opacity": .5 });
+    Object.keys(N).forEach(function (k) {
+      var n = N[k];
+      var stroke = k === "s3" ? "var(--teal)" : k === "s4" ? "var(--orange)" : k === "s7" ? "var(--accent)" : "var(--faint)";
+      var c = add(svg, "circle", { cx: n[0], cy: n[1], r: 17, class: "f-bg", stroke: stroke, "stroke-width": k === "s3" ? 2.4 : 1.4, "stroke-dasharray": k === "s4" ? "4 3" : null });
+      var tx = add(svg, "text", { x: n[0], y: n[1] + 4.5, "text-anchor": "middle", class: "mono s12 " + (k === "s4" ? "txo" : "tx") }, k);
+      n.push(c, tx);
+    });
+    add(svg, "text", { x: 24, y: 338, class: "s11 tx2" }, "s3 is the best valid node · s4 was flagged and is never ranked");
+    var X = 470;
+    function stage(y, h, title, sub) {
+      add(svg, "rect", { x: X, y: y, width: 570, height: h, rx: 12, class: "bx" });
+      add(svg, "text", { x: X + 22, y: y + 30, class: "s16 w6 tx" }, title);
+      if (sub) add(svg, "text", { x: X + 120, y: y + 30, class: "s13 tx3" }, sub);
+    }
+    function chip(x, y, label) {
+      var w = 18 + label.length * 7.4;
+      return { r: add(svg, "rect", { x: x, y: y, width: w, height: 26, rx: 13, class: "chip" }), t: add(svg, "text", { x: x + w / 2, y: y + 17.5, "text-anchor": "middle", class: "s12 tx2" }, label), w: w, x: x, y: y };
+    }
+    stage(4, 92, "Start from"); stage(132, 104, "Agent run", "fresh each round"); stage(272, 80, "Score and review");
+    var cBest = chip(X + 140, 16, "best"); chip(X + 202, 16, "baseline"); chip(X + 292, 16, "exploration");
+    add(svg, "text", { x: X + 22, y: 78, class: "s12 tx3" }, "stop on a run budget, or when recent runs stop improving the best");
+    var steps = ["locate", "modify", "measure"].map(function (s, i) {
+      var rr = add(svg, "rect", { x: X + 22 + i * 176, y: 176, width: 144, height: 42, rx: 8, class: "bx" });
+      var t = add(svg, "text", { x: X + 94 + i * 176, y: 202, "text-anchor": "middle", class: "s13 tx" }, s);
+      if (i < 2) add(svg, "path", { d: "M" + (X + 172 + i * 176) + " 197 h20 m-5 -4 l5 4 l-5 4", class: "ln-d" });
+      return { r: rr, t: t };
+    });
+    var checks = ["correctness", "timing", "hack check"].map(function (s, i) {
+      var c = chip(X + 22 + i * 150, 310, s);
+      c.mark = add(svg, "text", { x: c.x + c.w + 8, y: c.y + 18, class: "s14 w6 txt" }, "✓");
+      return c;
+    });
+    add(svg, "path", { d: "M400 76 H" + (X - 4) + " m-6 -5 l6 5 l-6 5", class: "ln-d" });
+    add(svg, "path", { d: "M" + (X + 285) + " 96 V126 m-5 -6 l5 6 l5 -6", class: "ln-d" });
+    add(svg, "text", { x: X + 272, y: 116, "text-anchor": "end", class: "s12 txa w5" }, "code");
+    add(svg, "text", { x: X + 298, y: 116, class: "s12 txo w5" }, "all reports");
+    add(svg, "path", { d: "M" + (X + 285) + " 236 V266 m-5 -6 l5 6 l5 -6", class: "ln-d" });
+    add(svg, "text", { x: X + 272, y: 256, "text-anchor": "end", class: "s12 txa w5" }, "patch");
+    add(svg, "text", { x: X + 298, y: 256, class: "s12 txo w5" }, "report");
+    add(svg, "path", { d: "M" + X + " 312 H406 m6 -5 l-6 5 l6 5", class: "ln-d" });
+    var tok = add(svg, "circle", { r: 6, class: "f-a" });
+    var go = [[N.s3[0], N.s3[1]], [400, 76], [X + 285, 76], [X + 285, 176]];
+    var back = [[X + 285, 272], [X + 285, 312], [400, 312], [N.s7[0], N.s7[1]]];
+    return function (p) {
+      var sel = seg(p, 0, .1);
+      ring.setAttribute("r", (20 + 10 * (1 - ease(sel))).toFixed(1));
+      ring.style.opacity = p < .1 ? sel : 1;
+      var hot = p > .04 && p < .26;
+      cBest.r.setAttribute("class", hot ? "f-as" : "chip");
+      cBest.r.setAttribute("stroke", hot ? "var(--accent)" : "var(--line)");
+      cBest.t.setAttribute("class", "s12 " + (hot ? "txa w6" : "tx2"));
+      var a = null;
+      if (p > .1 && p < .26) a = along(go, ease(seg(p, .1, .26)));
+      else if (p > .76 && p < .9) a = along(back, ease(seg(p, .76, .9)));
+      if (a) { tok.setAttribute("cx", a[0].toFixed(1)); tok.setAttribute("cy", a[1].toFixed(1)); }
+      show(tok, !!a);
+      var active = p > .26 && p < .6 ? Math.floor(seg(p, .26, .6) * 6) % 3 : -1;
+      steps.forEach(function (s, i) {
+        var on = i === active;
+        s.r.setAttribute("class", on ? "f-as" : "bx");
+        s.r.setAttribute("stroke", on ? "var(--accent)" : "var(--line)");
+        s.t.setAttribute("class", "s13 " + (on ? "txa w6" : "tx"));
+      });
+      checks.forEach(function (c, i) { show(c.mark, p >= .62 + i * .05); });
+      var grow = seg(p, .88, .93), s7 = N.s7;
+      e7.setAttribute("x2", (N.s3[0] + (s7[0] - N.s3[0]) * grow).toFixed(1));
+      e7.setAttribute("y2", (N.s3[1] + (s7[1] - N.s3[1]) * grow).toFixed(1));
+      show(e7, grow > 0);
+      show(s7[2], p >= .92); show(s7[3], p >= .92);
+    };
+  };
+
+
+  /* Figure 3: three ways to choose the next start, each on the archive it tends to grow */
+  F.select = function (svg) {
+    var P = [
+      { ox: 0, key: "BEST", lines: ["Always continue from the current", "best, so the archive grows a chain."], best: "c",
+        N: { r: [160, 34, 1.0], a: [130, 96, 1.4], l1: [60, 158, 1.2], b: [160, 158, 1.9], l2: [250, 220, 1.7], c: [190, 220, 2.4] },
+        E: [["r", "a"], ["a", "l1"], ["a", "b"], ["b", "l2"], ["b", "c"]],
+        pick: ["c", "c", "c"], NEW: { c: [150, 272] } },
+      { ox: 360, key: "BASELINE", lines: ["Always restart from the original", "code, so the archive stays flat."], best: "k3",
+        N: { r: [160, 34, 1.0], k1: [22, 128, 1.3], k2: [68, 128, 1.1], k3: [114, 128, 1.6], k4: [160, 128, 1.4], k5: [206, 128, 1.2], k6: [252, 128, 1.5] },
+        E: [["r", "k1"], ["r", "k2"], ["r", "k3"], ["r", "k4"], ["r", "k5"], ["r", "k6"]],
+        pick: ["r", "r", "r"], NEW: { r: [298, 128] } },
+      { ox: 720, key: "EXPLORATION", lines: ["Sample by score, discounting nodes", "already expanded, so it branches."], best: "s3", halo: true,
+        N: { s0: [160, 34, 1.0], s1: [90, 96, 1.3], s2: [230, 96, 1.6], s5: [60, 158, 1.4], s3: [190, 158, 2.4], s4: [270, 158, 1.9], s6: [190, 220, 2.2] },
+        E: [["s0", "s1"], ["s0", "s2"], ["s1", "s5"], ["s2", "s3"], ["s2", "s4"], ["s3", "s6"]],
+        W: { s0: .065, s1: .175, s2: .167, s3: .385, s4: .626, s5: .40, s6: .72 }, // score up, already-expanded down
+        pick: ["s6", "s4", "s5"], NEW: { s6: [190, 272], s4: [270, 210], s5: [60, 210] } }];
+    var panels = P.map(function (pp, idx) {
+      var N = pp.N, g = add(svg, "g", { transform: "translate(" + pp.ox + " 0)" });
+      if (idx) add(svg, "line", { x1: pp.ox - 20, y1: 10, x2: pp.ox - 20, y2: 340, class: "ln" });
+      add(g, "text", { x: 0, y: 14, class: "cap" }, pp.key);
+      if (pp.halo) Object.keys(N).forEach(function (k) {
+        add(g, "circle", { cx: N[k][0], cy: N[k][1] + 10, r: (14 + 20 * Math.sqrt(pp.W[k] / .72)).toFixed(1), class: "f-as" });
+      });
+      pp.E.forEach(function (e) {
+        var a = N[e[0]], b = N[e[1]];
+        add(g, "line", { x1: a[0], y1: a[1] + 10, x2: b[0], y2: b[1] + 10, class: "ln" });
+      });
+      var ring = add(g, "circle", { r: 19, fill: "none", stroke: "var(--accent)", "stroke-width": 2.4 });
+      var edge = add(g, "line", { class: "ln-a", "stroke-dasharray": "4 3" });
+      var nn = add(g, "g", {});
+      var nc = add(nn, "circle", { r: 13, class: "f-bg", stroke: "var(--accent)", "stroke-width": 1.6, "stroke-dasharray": "3 3" });
+      var nt = add(nn, "text", { "text-anchor": "middle", class: "mono s10 txa" }, "next");
+      Object.keys(N).forEach(function (k) {
+        var n = N[k], top = k === pp.best;
+        add(g, "circle", { cx: n[0], cy: n[1] + 10, r: 13, class: "f-bg", stroke: top ? "var(--teal)" : "var(--faint)", "stroke-width": top ? 2.2 : 1.3 });
+        add(g, "text", { x: n[0], y: n[1] + 14, "text-anchor": "middle", class: "mono s11 " + (top ? "txt w6" : "tx") }, n[2].toFixed(1));
+      });
+      pp.lines.forEach(function (l, i) { add(g, "text", { x: 0, y: 318 + i * 17, class: "s13 tx2" }, l); });
+      return { pp: pp, ring: ring, edge: edge, nn: nn, nc: nc, nt: nt };
+    });
+    return function (p) {
+      var k = Math.min(2, Math.floor(p * 3)), u = p * 3 - k;
+      if (p >= 1) { k = 0; u = .7; }
+      panels.forEach(function (o) {
+        var c = o.pp.pick[k], a = o.pp.N[c], b = o.pp.NEW[c];
+        var grow = ease(seg(u, 0, .25)), out = seg(u, .88, 1), e = ease(seg(u, .25, .5));
+        o.ring.setAttribute("cx", a[0]); o.ring.setAttribute("cy", a[1] + 10);
+        o.ring.setAttribute("r", (17 + 8 * (1 - grow)).toFixed(1));
+        o.ring.style.opacity = grow * (1 - out);
+        o.edge.setAttribute("x1", a[0]); o.edge.setAttribute("y1", a[1] + 10);
+        o.edge.setAttribute("x2", (a[0] + (b[0] - a[0]) * e).toFixed(1)); o.edge.setAttribute("y2", (a[1] + 10 + (b[1] - a[1]) * e).toFixed(1));
+        o.edge.style.opacity = e > 0 ? 1 - out : 0;
+        o.nc.setAttribute("cx", b[0]); o.nc.setAttribute("cy", b[1] + 10);
+        o.nt.setAttribute("x", b[0]); o.nt.setAttribute("y", b[1] + 13.5);
+        o.nn.style.opacity = u >= .5 ? 1 - out : 0;
+      });
+    };
+  };
+
+  /* Figure 5: the cloud-catalog climb on a log scale */
+  F.climb = function (svg) {
+    var X0 = 76, X1 = 1000, Y0 = 280, Y1 = 40, LO = Math.log(5), HI = Math.log(200);
+    function X(run) { return X0 + (run - 1) / 11 * (X1 - X0); }
+    function Y(v) { return Y0 - (Math.log(v) - LO) / (HI - LO) * (Y0 - Y1); }
+    [5, 10, 20, 50, 100, 200].forEach(function (v) {
+      add(svg, "line", { x1: X0 - 8, y1: Y(v).toFixed(1), x2: X1 + 10, y2: Y(v).toFixed(1), class: "ln", "stroke-dasharray": v === 5 ? null : "2 5" });
+      add(svg, "text", { x: X0 - 14, y: (Y(v) + 4).toFixed(1), "text-anchor": "end", class: "mono s11 tx3" }, v + "×");
+    });
+    for (var k = 1; k <= 12; k++) add(svg, "text", { x: X(k).toFixed(1), y: Y0 + 22, "text-anchor": "middle", class: "mono s11 tx3" }, k);
+    add(svg, "text", { x: X0 - 8, y: 16, class: "cap" }, "BEST SPEEDUP OVER ORACLE");
+    add(svg, "text", { x: X1 + 10, y: Y0 + 44, "text-anchor": "end", class: "cap" }, "RUN →");
+    var steps = [[1, 6.8], [3, 10.9], [4, 18.0], [7, 118.6], [9, 135], [12, 143]];
+    var d = "M" + X(1).toFixed(1) + " " + Y(6.8).toFixed(1);
+    for (var i = 1; i < steps.length; i++) d += " H" + X(steps[i][0]).toFixed(1) + " V" + Y(steps[i][1]).toFixed(1);
+    var clip = add(svg, "clipPath", { id: "climbclip" }), cr = add(clip, "rect", { x: X0 - 10, y: 0, width: 0, height: 330 });
+    add(svg, "path", { d: d, class: "ln-a", "stroke-width": 3, "stroke-linejoin": "round", "clip-path": "url(#climbclip)" });
+    var link = add(svg, "path", { d: "M" + X(8) + " " + Y(95) + " C" + (X(8) + 34) + " " + Y(95) + " " + (X(9) - 24) + " " + (Y(135) + 34) + " " + X(9) + " " + Y(135), class: "ln-d", "stroke-dasharray": "4 4" });
+    var g8 = add(svg, "g", {});
+    add(g8, "circle", { cx: X(8), cy: Y(95), r: 6, class: "f-bg", stroke: "var(--faint)", "stroke-width": 2 });
+    add(g8, "text", { x: X(8), y: Y(95) + 28, "text-anchor": "middle", class: "s12 tx3" }, "run 8: C kernel, no gain alone");
+    // [run, value, value label, description, desc dx, desc dy, anchor]
+    var notes = [
+      [1, 6.8, "6.8×", "", 0, 0, "start"],
+      [3, 10.9, "10.9×", "bitset dominance check", 10, 26, "start"],
+      [4, 18.0, "18.0×", "8 forked processes", 10, 26, "start"],
+      [7, 118.6, "118.6×", "embedded C kernel + thread pool", -14, 22, "end"],
+      [9, 135, "135×", "run 8's kernel + run 7's pool", 0, -34, "middle"],
+      [12, 143, "143×", "", 0, 0, "start"]];
+    var marks = notes.map(function (n) {
+      var g = add(svg, "g", {});
+      add(g, "circle", { cx: X(n[0]).toFixed(1), cy: Y(n[1]).toFixed(1), r: 6, class: n[0] === 12 ? "f-t" : "f-a" });
+      add(g, "text", { x: (X(n[0]) - (n[0] === 7 ? 8 : 0)).toFixed(1), y: (Y(n[1]) - 14).toFixed(1), "text-anchor": n[0] === 7 ? "end" : "middle", class: "mono s12 w6 tx" }, n[2]);
+      if (n[3]) add(g, "text", { x: (X(n[0]) + n[4]).toFixed(1), y: (Y(n[1]) + n[5]).toFixed(1), "text-anchor": n[6], class: "s12 tx2" }, n[3]);
+      return { g: g, run: n[0] };
+    });
+    return function (p) {
+      var xr = X0 - 10 + (X1 - X0 + 30) * ease(p);
+      cr.setAttribute("width", Math.max(0, xr - (X0 - 10)).toFixed(1));
+      marks.forEach(function (m) { show(m.g, X(m.run) <= xr + 2); });
+      show(g8, X(8) <= xr + 2);
+      show(link, X(9) <= xr + 2);
+    };
+  };
+
+  /* Figure 7: separate vs paired timing under machine drift */
+  F.paired = function (svg) {
+    var X0 = 110, X1 = 670;
+    // slowdown builds up over time, so whatever is timed later looks slower
+    function drift(x) { var u = (x - X0) / (X1 - X0); return .08 + .84 * u * u * (3 - 2 * u) + .05 * Math.sin(u * 18); }
+    [["SEPARATE", 34], ["PAIRED", 144]].forEach(function (R) {
+      add(svg, "text", { x: 0, y: R[1] + 26, class: "cap" }, R[0]);
+      var d = "M" + X0 + " " + (R[1] + 58);
+      for (var x = X0; x <= X1; x += 10) d += " L" + x + " " + (R[1] + 58 - drift(x) * 20).toFixed(1);
+      d += " L" + X1 + " " + (R[1] + 58) + " Z";
+      add(svg, "path", { d: d, fill: "var(--orange)", "fill-opacity": .16 });
+    });
+    add(svg, "text", { x: X0, y: 18, class: "s11 tx3" }, "shaded: machine slowdown over time");
+    function bar(x, y, w, cls, label) {
+      add(svg, "rect", { x: x, y: y, width: w, height: 26, rx: 5, class: "bx" });
+      var f = add(svg, "rect", { x: x, y: y, width: 0, height: 26, rx: 5, class: cls });
+      var t = add(svg, "text", { x: x + w / 2, y: y + 17.5, "text-anchor": "middle", class: "s11 w6", fill: "var(--bg)" }, label);
+      return { x: x, w: w, f: f, t: t };
+    }
+    var A = [bar(X0 + 10, 44, 92, "f-a", "candidate"), bar(X0 + 330, 44, 200, "f-g", "baseline")];
+    var B = [];
+    for (var i = 0; i < 6; i++) { var cand = i % 2 === 0; B.push(bar(X0 + 10 + i * 92, 154, cand ? 52 : 78, cand ? "f-a" : "f-g", cand ? "C" : "B")); }
+    var rA = add(svg, "text", { x: X1, y: 114, "text-anchor": "end", class: "mono s12 w6 txo" }, "ratio 2.6×, inflated by drift");
+    var rB = add(svg, "text", { x: X1, y: 224, "text-anchor": "end", class: "mono s12 w6 txt" }, "ratio 1.9×, drift cancels");
+    function fill(list, u) {
+      var x = X0 + (X1 - X0) * u;
+      list.forEach(function (b) { var w = Math.max(0, Math.min(b.w, x - b.x)); b.f.setAttribute("width", w.toFixed(1)); show(b.t, w >= b.w); });
+    }
+    return function (p) {
+      var u = ease(seg(p, 0, .9));
+      fill(A, u); fill(B, u);
+      show(rA, p >= .92); show(rB, p >= .92);
+    };
+  };
+
+  var RUN = { unit: 7000, loop: 9000, select: 7500, climb: 6500, paired: 5000 };
+  document.querySelectorAll("svg.anim").forEach(function (svg) {
+    var draw = F[svg.dataset.fig](svg);
+    anim(svg, draw, RUN[svg.dataset.fig], 2200);
+  });
+
+  var btn = document.getElementById("copy-cite"), pre = document.getElementById("bibtex");
+  btn.addEventListener("click", function () {
+    function selectIt() { var r = document.createRange(); r.selectNodeContents(pre); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); btn.textContent = "Selected"; }
+    try { navigator.clipboard.writeText(pre.textContent).then(function () { btn.textContent = "Copied"; }, selectIt); } catch (e) { selectIt(); }
+    setTimeout(function () { btn.textContent = "Copy"; }, 1800);
+  });
+})();
+</script>
+</body>
+</html>
