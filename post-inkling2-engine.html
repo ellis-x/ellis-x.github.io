@@ -3,42 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Inkling-2-Mini Engine</title>
+<title>Inkling 2 Mini for Inkling 2 Mini · InfiniEvolve</title>
+<meta name="description" content="Can a 27B-class model automatically optimize its own inference infra for a specific workload? Inkling 2 Mini built an engine 1.49× faster than the latest llama.cpp on a long-input, short-output, small-batch workload.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="site.css">
 <style>
+/* Reading layout shared with the technical report: a 700px column, the video breaks out to 1040px. */
 :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
-.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-top: 36px; }
-.facts div { padding: 20px 20px 20px 0; }
-.facts div + div { padding-left: 20px; border-left: 1px solid var(--line); }
-.facts b { display: block; font-size: var(--step-2); font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.facts span { color: var(--muted); font-size: var(--step--1); }
-@media (max-width: 560px) {
-  .facts { grid-template-columns: minmax(0, 1fr); }
-  .facts div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
-}
-.parts { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 0; border-top: 1px solid var(--line); max-width: 760px; }
-.parts li { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.col, .wide { margin-inline: auto; box-sizing: content-box; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.col { max-width: 700px; }
+.wide { max-width: 1040px; }
+
+.post-head { padding-block: 56px 36px; }
+.post-head .date { font-family: var(--font-mono); font-size: .78rem; color: var(--faint); margin-top: 28px; }
+.post-head h1 { font-size: clamp(2rem, 4.4vw, 2.75rem); letter-spacing: -.03em; line-height: 1.12; margin-top: 10px; }
+.post-head .abstract { color: var(--ink); font-size: 1.2rem; line-height: 1.55; margin-top: 20px; }
+.links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 18px; font-size: .9rem; }
+.links a { color: var(--accent); text-decoration: none; font-weight: 500; }
+.links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.article h2 { font-size: var(--step-2); margin: 64px 0 0; }
+.article p.t { color: var(--muted); line-height: 1.75; margin-top: 16px; }
+.article p.t b { color: var(--ink); font-weight: 600; }
+.article p.t a { color: var(--accent); text-underline-offset: 3px; }
+
+.parts { list-style: none; padding: 0; margin: 22px 0 0; border-top: 1px solid var(--line); }
+.parts li { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); line-height: 1.6; }
 .parts li b { font-weight: 600; }
 .parts li span { color: var(--muted); }
 @media (max-width: 560px) { .parts li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+
+.timeline li b { font-family: var(--font-mono); font-size: .86rem; font-weight: 500; color: var(--faint); padding-top: 2px; }
+.timeline li.now b { color: var(--accent); }
+.timeline li.now span { color: var(--ink); font-weight: 500; }
+
+.result { margin-top: 28px; padding: 26px 28px; border-radius: 14px; background: var(--surface); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: center; }
+.result .big { font-size: clamp(2.6rem, 6vw, 3.4rem); font-weight: 600; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.result p { color: var(--muted); line-height: 1.6; }
+.result p b { color: var(--ink); font-weight: 600; }
+@media (max-width: 560px) { .result { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
+
+.closing { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--line); }
+.closing p.t:first-child { margin-top: 0; }
 </style>
 <link rel="icon" type="image/png" href="assets/logo.png">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#16958c"/><stop offset=".38" stop-color="#3b6fd8"/>
-      <stop offset=".68" stop-color="#8a4bd0"/><stop offset="1" stop-color="#e2702f"/>
-    </linearGradient>
-    <symbol id="logo" viewBox="0 0 52 32">
-      <path d="M26 17 C21 9 15 7 11 7 C5.5 7 3 11.5 3 16.5 C3 21.5 6 25 11 25 C16 25 21 21 26 17 C31 13 35 9.5 41 9.5 C45.5 9.5 48.5 13 48.5 17.5 C48.5 22 45.5 25 41.5 25 C38 25 36 23.5 34.5 22" fill="none" stroke="url(#logoGrad)" stroke-width="4" stroke-linecap="round"/>
-      <path d="M38.5 9.8 L46 2.6" fill="none" stroke="#e2702f" stroke-width="3.4" stroke-linecap="round"/>
-      <path d="M40.6 2 L47.4 1.4 L46.8 8.2" fill="none" stroke="#e2702f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-    </symbol>
     <symbol id="gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
   </defs>
 </svg>
@@ -55,31 +69,75 @@
 </header>
 
 <main class="article">
-  <div class="wrap narrow">
-    <header class="article-head">
-      <a class="back" href="blog.html">← Blog</a>
-      <div class="eyebrow" style="margin-top:28px">Demo</div>
-      <h1>Inkling-2-Mini builds its own inference engine</h1>
-      <p class="lede">Inkling-2-Mini made itself 1.495× faster by rewriting the engine it runs on.</p>
-      <div class="meta"><span>Nov 2026</span><span>InfiniEvolve team</span><span>41 s video</span></div>
-    </header>
-  </div>
-  <div class="wrap">
+  <header class="col post-head">
+    <a class="back" href="blog.html">← Blog</a>
+    <div class="date">Demo · November 2026</div>
+    <h1>Inkling 2 Mini for Inkling 2 Mini</h1>
+    <p class="abstract">Can a 27B-class model automatically optimize its own inference infra for a specific workload?</p>
+    <div class="links">
+      <a href="https://github.com/InfiniEvolve/InfiniEvolve">InfiniEvolve ↗</a>
+      <a href="https://github.com/InfiniEvolve/EvolveVista">EvolveVista ↗</a>
+    </div>
+  </header>
+
+  <div class="wide">
     <div class="video-frame">
-      <video controls playsinline preload="metadata" poster="assets/demo-poster-v2.jpg" aria-label="Inkling-2-Mini improving its own inference engine across InfiniEvolve runs">
+      <video controls playsinline preload="metadata" poster="assets/demo-poster-v2.jpg" aria-label="Inkling 2 Mini improving its own inference engine across InfiniEvolve runs">
         <source src="assets/inkling2-engine-v2.mp4" type="video/mp4">
       </video>
     </div>
   </div>
-  <div class="wrap narrow">
 
-    <h2>The pieces on screen</h2>
+  <div class="col">
+
+    <h2>Task-specific engine is emerging</h2>
+    <p class="t">The more specific the workload, the faster the inference engine we can build, almost without exception. HPC has always advanced on the back of narrower workloads and tighter constraints. If you know the shape of the traffic that's coming, you can design and tune kernels for exactly that shape.</p>
+    <p class="t">This used to be out of reach. Co-optimizing the model, the hardware and the software stack for each individual workload is extremely labor-intensive, so in practice people stopped at model-level, general-purpose engines. LLMs and agents change that. State-of-the-art coding agents such as Claude Code and Codex are now very good at writing kernels, so task-specific engines have become possible, and they are the way forward.</p>
+
+    <h2>Does it hold for a model on your desk?</h2>
+    <p class="t">One question kept bugging us, though. Frontier-scale models with hundreds of billions or even trillions of parameters can already optimize their own inference engines to some degree. Does that hypothesis of self-optimization still hold for models small enough to run on a desktop?</p>
+    <p class="t">To find out, we ran an <b>“Inkling 2 Mini for Inkling 2 Mini”</b> experiment with InfiniEvolve and EvolveVista.</p>
+
+    <h2>The workload</h2>
+    <p class="t">We picked an everyday workload: read a codebase locally and answer questions about it. It serves a single local user, so the batch size is small. The codebase is the input, so the input is long, and the answers are short. That makes it a classic <b>long-input, short-output, small-batch</b> workflow.</p>
+    <p class="t">Our baseline was the latest branch of llama.cpp. We asked Inkling 2 Mini to build a task-specific inference engine for this workload, with one goal: be as much faster than llama.cpp on this workload as possible.</p>
+
+    <h2>What the agent tried</h2>
+    <p class="t">Using InfiniEvolve's iteration loop, Inkling 2 Mini ran for 30+ rounds, with Claude Code as its harness. Along the way it showed the full range of inference-engineering skills:</p>
+    <ul class="parts">
+      <li><b>Frameworks</b><span>Tried both MLX-LM and llama.cpp.</span></li>
+      <li><b>Inference optimization</b><span>Tried speculative decoding, quantization and kernel optimization.</span></li>
+      <li><b>Borrowing from the community</b><span>Tried porting existing community kernels into its own engine.</span></li>
+    </ul>
+
+    <h2>Staying out of local optima</h2>
+    <p class="t">The most common failure of coding agents on systems-optimization tasks is getting stuck in a local optimum during exploration. InfiniEvolve handles this with <b>tree-structured version management</b>. The agent always knows where it sits in the iteration history, and a set of algorithms helps choose which node each new round starts from. Past exploration is kept and built on, without the search getting trapped in a local optimum.</p>
+
+    <h2>Result</h2>
+    <div class="result">
+      <div class="big">1.49×</div>
+      <p>The final engine was <b>1.49× faster than the latest llama.cpp branch on the hidden test set.</b> That is exactly the kind of speedup we wanted the agent to find for this workload.</p>
+    </div>
+
+    <h2>How fast this has changed</h2>
+    <ul class="parts timeline">
+      <li><b>Before 2025</b><span>This kind of optimization typically took an inference engineer several weeks.</span></li>
+      <li><b>Before 2026</b><span>It typically took Claude Code or Codex paired with a state-of-the-art closed model.</span></li>
+      <li class="now"><b>The last month of 2026</b><span>A 27B-class model that runs on a personal computer did it on its own in 20 hours.</span></li>
+    </ul>
+
+    <div class="closing">
+      <p class="t">This means that in the future, even fully offline, a local model could adapt its own inference engine to a specific local workload. And as models get better, those 20 hours will keep shrinking.</p>
+      <p class="t">Task-specific inference engines are emerging. Feel free to try <a href="https://github.com/InfiniEvolve/InfiniEvolve">InfiniEvolve</a> on similar tasks.</p>
+    </div>
+
+    <h2>The pieces in the video</h2>
     <ul class="parts">
       <li><b>InfiniEvolve</b><span>A self-evolving framework for verifiable optimization. Fresh agent runs investigate the current state of the search and exploit or explore accordingly.</span></li>
       <li><b>EvolveVista</b><span>Watch the search unfold. Each run joins the lineage tree as it lands, and the curve beside it tracks how far performance has climbed.</span></li>
       <li><b>TraceVista</b><span>See what an agent actually did. Start from the big picture, unfold phases and actions, and trace any claim back to the original records.</span></li>
     </ul>
-    <p class="para" style="margin-top:28px"><a class="more" href="index.html#projects">The InfiniEvolve projects →</a></p>
+    <p class="t" style="margin-top:28px"><a class="more" href="index.html#projects">The InfiniEvolve projects →</a></p>
   </div>
 </main>
 
