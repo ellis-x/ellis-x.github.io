@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Inkling 2 Mini for Inkling 2 Mini · InfiniEvolve</title>
+<title>Inkling 2 Mini for Inkling 2 Mini · ELLIS</title>
 <meta name="description" content="Can a 27B-class model automatically optimize its own inference infra for a specific workload? Inkling 2 Mini built an engine 1.49× faster than the latest llama.cpp on a long-input, short-output, small-batch workload.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -59,12 +59,12 @@
 
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="index.html"><img class="brand-mark" src="assets/logo.png" alt="" width="36" height="23">InfiniEvolve</a>
+    <a class="brand" href="index.html"><img class="brand-mark" src="assets/logo.png" alt="" width="36" height="23">ELLIS</a>
     <nav class="nav-links" aria-label="Site">
       <a href="index.html#projects">Projects</a>
       <a href="index.html#latest">Blogs</a>
     </nav>
-    <a class="nav-gh" href="https://github.com/InfiniEvolve/InfiniEvolve" aria-label="InfiniEvolve on GitHub"><svg width="15" height="15" aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span></a>
+    <a class="nav-gh" href="https://github.com/ellis-x/ELLIS" aria-label="ELLIS on GitHub"><svg width="15" height="15" aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span></a>
   </div>
 </header>
 
@@ -75,14 +75,15 @@
     <h1>Inkling 2 Mini for Inkling 2 Mini</h1>
     <p class="abstract">Can a 27B-class model automatically optimize its own inference infra for a specific workload?</p>
     <div class="links">
-      <a href="https://github.com/InfiniEvolve/InfiniEvolve">InfiniEvolve ↗</a>
-      <a href="https://github.com/InfiniEvolve/EvolveVista">EvolveVista ↗</a>
+      <a href="https://github.com/ellis-x/Inkling2Mini-for-Inkling2Mini">Inkling2Mini-for-Inkling2Mini ↗</a>
+      <a href="https://github.com/ellis-x/ELLIS">ELLIS ↗</a>
+      <a href="https://github.com/ellis-x/EvolveVista">EvolveVista ↗</a>
     </div>
   </header>
 
   <div class="wide">
     <div class="video-frame">
-      <video controls playsinline preload="metadata" poster="assets/demo-poster-v2.jpg" aria-label="Inkling 2 Mini improving its own inference engine across InfiniEvolve runs">
+      <video controls playsinline preload="metadata" poster="assets/demo-poster-v2.jpg" aria-label="Inkling 2 Mini improving its own inference engine across ELLIS runs">
         <source src="assets/inkling2-engine-v2.mp4" type="video/mp4">
       </video>
     </div>
@@ -96,14 +97,14 @@
 
     <h2>Does it hold for a model on your desk?</h2>
     <p class="t">One question kept bugging us, though. Frontier-scale models with hundreds of billions or even trillions of parameters can already optimize their own inference engines to some degree. Does that hypothesis of self-optimization still hold for models small enough to run on a desktop?</p>
-    <p class="t">To find out, we ran an <b>“Inkling 2 Mini for Inkling 2 Mini”</b> experiment with InfiniEvolve and EvolveVista.</p>
+    <p class="t">To find out, we ran an <b>“Inkling 2 Mini for Inkling 2 Mini”</b> experiment with ELLIS and EvolveVista.</p>
 
     <h2>The workload</h2>
     <p class="t">We picked an everyday workload: read a codebase locally and answer questions about it. It serves a single local user, so the batch size is small. The codebase is the input, so the input is long, and the answers are short. That makes it a classic <b>long-input, short-output, small-batch</b> workflow.</p>
     <p class="t">Our baseline was the latest branch of llama.cpp. We asked Inkling 2 Mini to build a task-specific inference engine for this workload, with one goal: be as much faster than llama.cpp on this workload as possible.</p>
 
     <h2>What the agent tried</h2>
-    <p class="t">Using InfiniEvolve's iteration loop, Inkling 2 Mini ran for 30+ rounds, with Claude Code as its harness. Along the way it showed the full range of inference-engineering skills:</p>
+    <p class="t">Using ELLIS's iteration loop, Inkling 2 Mini ran for 30+ rounds, with Claude Code as its harness. Along the way it showed the full range of inference-engineering skills:</p>
     <ul class="parts">
       <li><b>Frameworks</b><span>Tried both MLX-LM and llama.cpp.</span></li>
       <li><b>Inference optimization</b><span>Tried speculative decoding, quantization and kernel optimization.</span></li>
@@ -111,13 +112,14 @@
     </ul>
 
     <h2>Staying out of local optima</h2>
-    <p class="t">The most common failure of coding agents on systems-optimization tasks is getting stuck in a local optimum during exploration. InfiniEvolve handles this with <b>tree-structured version management</b>. The agent always knows where it sits in the iteration history, and a set of algorithms helps choose which node each new round starts from. Past exploration is kept and built on, without the search getting trapped in a local optimum.</p>
+    <p class="t">The most common failure of coding agents on systems-optimization tasks is getting stuck in a local optimum during exploration. ELLIS handles this with <b>tree-structured version management</b>. The agent always knows where it sits in the iteration history, and a set of algorithms helps choose which node each new round starts from. Past exploration is kept and built on, without the search getting trapped in a local optimum.</p>
 
     <h2>Result</h2>
     <div class="result">
       <div class="big">1.49×</div>
       <p>The final engine was <b>1.49× faster than the latest llama.cpp branch on the hidden test set.</b> That is exactly the kind of speedup we wanted the agent to find for this workload.</p>
     </div>
+    <p class="t">Every version of the engine Inkling 2 Mini wrote for itself is open source, one branch per session, in <a href="https://github.com/ellis-x/Inkling2Mini-for-Inkling2Mini">Inkling2Mini-for-Inkling2Mini</a>.</p>
 
     <h2>How fast this has changed</h2>
     <ul class="parts timeline">
@@ -128,27 +130,27 @@
 
     <div class="closing">
       <p class="t">This means that in the future, even fully offline, a local model could adapt its own inference engine to a specific local workload. And as models get better, those 20 hours will keep shrinking.</p>
-      <p class="t">Task-specific inference engines are emerging. Feel free to try <a href="https://github.com/InfiniEvolve/InfiniEvolve">InfiniEvolve</a> on similar tasks.</p>
+      <p class="t">Task-specific inference engines are emerging. Feel free to try <a href="https://github.com/ellis-x/ELLIS">ELLIS</a> on similar tasks.</p>
     </div>
 
     <h2>The pieces in the video</h2>
     <ul class="parts">
-      <li><b>InfiniEvolve</b><span>A self-evolving framework for verifiable optimization. Fresh agent runs investigate the current state of the search and exploit or explore accordingly.</span></li>
+      <li><b>ELLIS</b><span>A self-evolving framework for verifiable optimization. Fresh agent runs investigate the current state of the search and exploit or explore accordingly.</span></li>
       <li><b>EvolveVista</b><span>Watch the search unfold. Each run joins the lineage tree as it lands, and the curve beside it tracks how far performance has climbed.</span></li>
       <li><b>TraceVista</b><span>See what an agent actually did. Start from the big picture, unfold phases and actions, and trace any claim back to the original records.</span></li>
     </ul>
-    <p class="t" style="margin-top:28px"><a class="more" href="index.html#projects">The InfiniEvolve projects →</a></p>
+    <p class="t" style="margin-top:28px"><a class="more" href="index.html#projects">The ELLIS projects →</a></p>
   </div>
 </main>
 
 <footer>
   <div class="wrap">
-    <a class="brand" href="index.html"><img class="brand-mark" src="assets/logo.png" alt="" width="36" height="23">InfiniEvolve</a>
+    <a class="brand" href="index.html"><img class="brand-mark" src="assets/logo.png" alt="" width="36" height="23">ELLIS</a>
     <span>Expect more from your agents.</span>
     <nav aria-label="Footer">
       <a href="index.html">Home</a>
       <a href="blog.html">Blog</a>
-      <a href="https://github.com/InfiniEvolve/InfiniEvolve">GitHub</a>
+      <a href="https://github.com/ellis-x/ELLIS">GitHub</a>
     </nav>
   </div>
 </footer>

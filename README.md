@@ -1,6 +1,6 @@
-# InfiniEvolve website
+# ELLIS website
 
-The project site for [InfiniEvolve](https://github.com/InfiniEvolve/InfiniEvolve), together with [EvolveVista](https://github.com/InfiniEvolve/EvolveVista) and [TraceVista](https://github.com/InfiniEvolve/TraceVista).
+The project site for [ELLIS](https://github.com/ellis-x/ELLIS), together with [EvolveVista](https://github.com/ellis-x/EvolveVista) and [TraceVista](https://github.com/ellis-x/TraceVista).
 
 It is a plain static site with no build step. Every page is a single HTML file that shares one stylesheet, and the animations are inline SVG driven by CSS and a little vanilla JavaScript.
 

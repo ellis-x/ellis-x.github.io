@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>InfiniEvolve Blog</title>
+<title>ELLIS Blog</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
@@ -48,12 +48,12 @@
 
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="index.html"><img class="brand-mark" src="assets/logo.png" alt="" width="36" height="23">InfiniEvolve</a>
+    <a class="brand" href="index.html"><img class="brand-mark" src="assets/logo.png" alt="" width="36" height="23">ELLIS</a>
     <nav class="nav-links" aria-label="Site">
       <a href="index.html#projects">Projects</a>
       <a href="index.html#latest">Blogs</a>
     </nav>
-    <a class="nav-gh" href="https://github.com/InfiniEvolve/InfiniEvolve" aria-label="InfiniEvolve on GitHub"><svg width="15" height="15" aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span></a>
+    <a class="nav-gh" href="https://github.com/ellis-x/ELLIS" aria-label="ELLIS on GitHub"><svg width="15" height="15" aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span></a>
   </div>
 </header>
 
@@ -62,7 +62,7 @@
     <section class="page-head">
       <div class="eyebrow">Blog &amp; projects</div>
       <h1>Notes from the lineage</h1>
-      <p class="lede">Research results, demos and write-ups from running InfiniEvolve on real problems, and the projects that make up the framework.</p>
+      <p class="lede">Research results, demos and write-ups from running ELLIS on real problems, and the projects that make up the framework.</p>
       <div class="jump"><a href="#posts">Posts</a><a href="#projects">Projects</a></div>
     </section>
 
@@ -73,13 +73,13 @@
           <div><div class="meta"><span class="num">#02</span><span class="tag">Demo</span><span>Nov 2026</span></div>
             <h3>Inkling 2 Mini for Inkling 2 Mini</h3>
             <p>Can a 27B-class model automatically optimize its own inference infra for a specific workload?</p>
-            <div class="by">InfiniEvolve team · 41 s video</div></div>
+            <div class="by">ELLIS team · 41 s video</div></div>
           <span class="arrow" aria-hidden="true">→</span></a></li>
         <li class="post"><a class="post-link" href="post-infraevolve.html">
           <div class="thumb paper"><img src="assets/fig-ablation.svg" alt="" loading="lazy"></div>
           <div><div class="meta"><span class="num">#01</span><span class="tag">Tech Report</span><span>Nov 2026</span></div>
             <h3>InfraEvolve: an AI-infrastructure-native self-evolving multi-agent framework</h3>
-            <p>InfiniEvolve applied to AI infrastructure. Across Φ-Bench tasks, coordinated runs reach on average 1.88× the speedup of a single Claude Code run, and the reports each run leaves behind are what make the gains compound.</p>
+            <p>ELLIS applied to AI infrastructure. Across Φ-Bench tasks, coordinated runs reach on average 1.88× the speedup of a single Claude Code run, and the reports each run leaves behind are what make the gains compound.</p>
             <div class="by">Technical report</div></div>
           <span class="arrow" aria-hidden="true">→</span></a></li>
       </ul>
@@ -88,32 +88,32 @@
     <section class="block" id="projects">
       <div class="sec-head">
         <div class="eyebrow">Projects</div>
-        <h2>The pieces of InfiniEvolve</h2>
+        <h2>The pieces of ELLIS</h2>
       </div>
       <div class="projects">
         <div class="project core">
           <div class="kind">Core framework</div>
-          <h3><img class="proj-logo" src="assets/logo.png" alt="" width="34" height="22">InfiniEvolve</h3>
+          <h3><img class="proj-logo" src="assets/logo.png" alt="" width="34" height="22">ELLIS</h3>
           <p>The outer loop and the archive. Keeps one lineage per task, picks where each run starts, decides when to stop, and records everything every run produced.</p>
-          <div class="links"><a class="more" href="https://github.com/InfiniEvolve/InfiniEvolve">GitHub →</a><a class="more" href="index.html#projects">Overview →</a></div>
+          <div class="links"><a class="more" href="https://github.com/ellis-x/ELLIS">GitHub →</a><a class="more" href="index.html#projects">Overview →</a></div>
         </div>
         <div class="project">
           <div class="kind">Application · AI infrastructure</div>
           <h3>InfraEvolve</h3>
-          <p>InfiniEvolve configured for performance optimization of AI-infrastructure code: kernels, training and serving pipelines, with paired timing and reward-hacking review.</p>
+          <p>ELLIS configured for performance optimization of AI-infrastructure code: kernels, training and serving pipelines, with paired timing and reward-hacking review.</p>
           <div class="links"><a class="more" href="post-infraevolve.html">Technical report →</a></div>
         </div>
         <div class="project">
           <div class="kind">Plugin · live view</div>
           <h3>EvolveVista</h3>
           <p>The watch page. Shows each task's lineage, the value every run is ranked by, its change against its parent, and the best-so-far curve, updated as runs finish.</p>
-          <div class="links"><a class="more" href="https://github.com/InfiniEvolve/EvolveVista">GitHub →</a></div>
+          <div class="links"><a class="more" href="https://github.com/ellis-x/EvolveVista">GitHub →</a></div>
         </div>
         <div class="project">
           <div class="kind">Tool · trajectory analysis</div>
           <h3>TraceVista</h3>
           <p>Reads one agent run as a map: the system states, the work stages, and the actions behind them, each tied to the raw evidence. Opened from a run on the EvolveVista page.</p>
-          <div class="links"><a class="more" href="https://github.com/InfiniEvolve/TraceVista">GitHub →</a></div>
+          <div class="links"><a class="more" href="https://github.com/ellis-x/TraceVista">GitHub →</a></div>
         </div>
       </div>
     </section>
@@ -122,12 +122,12 @@
 
 <footer>
   <div class="wrap">
-    <a class="brand" href="index.html"><img class="brand-mark" src="assets/logo.png" alt="" width="36" height="23">InfiniEvolve</a>
+    <a class="brand" href="index.html"><img class="brand-mark" src="assets/logo.png" alt="" width="36" height="23">ELLIS</a>
     <span>Expect more from your agents.</span>
     <nav aria-label="Footer">
       <a href="index.html">Home</a>
       <a href="blog.html">Blog</a>
-      <a href="https://github.com/InfiniEvolve/InfiniEvolve">GitHub</a>
+      <a href="https://github.com/ellis-x/ELLIS">GitHub</a>
     </nav>
   </div>
 </footer>
