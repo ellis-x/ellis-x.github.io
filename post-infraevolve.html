@@ -66,9 +66,6 @@ figure.fig figcaption b { color: var(--ink); margin-right: 6px; }
 .cfg td { padding: 11px 16px; border-bottom: 1px solid var(--line); color: var(--muted); }
 .cfg tr:last-child td { border-bottom: 0; }
 .cfg td:first-child { color: var(--ink); font-weight: 500; white-space: nowrap; }
-.cite-box { position: relative; margin-top: 16px; }
-.copy { position: absolute; top: 12px; right: 12px; font-family: var(--font-sans); font-size: .78rem; font-weight: 500; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
-.copy:hover { border-color: var(--ink); }
 </style>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
@@ -216,16 +213,6 @@ figure.fig figcaption b { color: var(--ink); margin-right: 6px; }
     <p class="t">The loop optimizes real AI infrastructure, the very stack that agents run on, so a model can turn the loop on itself. In <a href="post-inkling2-engine.html">Inkling 2 Mini for Inkling 2 Mini</a>, the model made itself 1.495× faster by rewriting its own inference engine. We think this is where things are heading, agents that keep improving the systems beneath them, and through them, themselves.</p>
     <p class="t">Beyond performance, these findings point to cross-run coordination as a way to keep agents exploring on open-ended tasks.</p>
 
-    <h2>Citation</h2>
-    <div class="code cite-box">
-      <button class="copy" id="copy-cite" type="button">Copy</button>
-<pre id="bibtex">@techreport{xie2026infraevolve,
-  title  = {InfraEvolve: An AI-Infrastructure-Native Self-Evolving Multi-Agent Framework},
-  author = {Xie, Mei and Yang, Wanqi and others},
-  year   = {2026},
-  note   = {Built on ELLIS, https://github.com/ellis-x/ELLIS}
-}</pre>
-    </div>
   </div>
 </main>
 
@@ -597,13 +584,6 @@ figure.fig figcaption b { color: var(--ink); margin-right: 6px; }
   document.querySelectorAll("svg.anim").forEach(function (svg) {
     var draw = F[svg.dataset.fig](svg);
     anim(svg, draw, RUN[svg.dataset.fig], 2200);
-  });
-
-  var btn = document.getElementById("copy-cite"), pre = document.getElementById("bibtex");
-  btn.addEventListener("click", function () {
-    function selectIt() { var r = document.createRange(); r.selectNodeContents(pre); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); btn.textContent = "Selected"; }
-    try { navigator.clipboard.writeText(pre.textContent).then(function () { btn.textContent = "Copied"; }, selectIt); } catch (e) { selectIt(); }
-    setTimeout(function () { btn.textContent = "Copy"; }, 1800);
   });
 })();
 </script>
