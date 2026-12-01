@@ -12,6 +12,7 @@
   --orange: #e2702f;
   --figure-bg: #ffffff;
   --nav-bg: rgba(251, 251, 253, .84);
+  --nav-h: 76px;
   --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --step--1: .875rem;
@@ -35,7 +36,7 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 12px); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
@@ -76,11 +77,11 @@ code, .mono { font-family: var(--font-mono); font-size: .9em; }
   background: var(--nav-bg); backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px);
   border-bottom: 1px solid var(--line);
 }
-.nav .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
+.nav .wrap { display: flex; align-items: center; gap: 24px; height: var(--nav-h); }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; letter-spacing: -.01em; }
 .brand svg { width: 34px; height: 22px; flex: none; }
 .brand-lockup {
-  display: block; height: 38px; aspect-ratio: 217.25 / 100; background: currentColor;
+  display: block; height: 50px; aspect-ratio: 217.25 / 100; background: currentColor;
   -webkit-mask: url(assets/ellis-lockup.svg) no-repeat center / contain; mask: url(assets/ellis-lockup.svg) no-repeat center / contain;
 }
 footer .brand-lockup { height: 34px; }
@@ -94,10 +95,12 @@ footer .brand-lockup { height: 34px; }
 .nav-links a[aria-current="page"] { color: var(--ink); font-weight: 500; }
 .nav-gh {
   display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-size: var(--step--1);
-  font-weight: 500; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px;
+  font-weight: 500; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px;
 }
 .nav-gh:hover { border-color: var(--ink); }
 @media (max-width: 640px) {
+  :root { --nav-h: 64px; }
+  .nav .brand-lockup { height: 40px; }
   .nav .wrap { gap: 10px; }
   .nav-links { gap: 0; }
   .nav-links a { padding: 6px 7px; }
