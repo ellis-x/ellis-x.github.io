@@ -15,7 +15,7 @@
 .hero {
   position: relative; isolation: isolate; overflow: hidden;
   min-height: 100vh; min-height: 100svh;
-  margin-top: calc(-60px - env(safe-area-inset-top, 0px));
+  margin-top: calc(-1 * var(--nav-h) - env(safe-area-inset-top, 0px));
   background: var(--bg); color: var(--ink);
   display: flex; align-items: center; justify-content: center; text-align: center;
 }
