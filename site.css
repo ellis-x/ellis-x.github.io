@@ -84,7 +84,10 @@ code, .mono { font-family: var(--font-mono); font-size: .9em; }
   -webkit-mask: url(assets/ellis-lockup.svg) no-repeat center / contain; mask: url(assets/ellis-lockup.svg) no-repeat center / contain;
 }
 footer .brand-lockup { height: 34px; }
-.proj-logo { width: 34px; height: auto; flex: none; }
+.proj-logo {
+  display: block; width: 36px; aspect-ratio: 91.6 / 70.24; flex: none; background: currentColor;
+  -webkit-mask: url(assets/ellis-mark.svg) no-repeat center / contain; mask: url(assets/ellis-mark.svg) no-repeat center / contain;
+}
 .nav-links { display: flex; gap: 4px; margin-left: auto; font-size: var(--step--1); }
 .nav-links a { text-decoration: none; color: var(--muted); padding: 6px 10px; border-radius: 8px; }
 .nav-links a:hover { color: var(--ink); background: var(--surface); }
