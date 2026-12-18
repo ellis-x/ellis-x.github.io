@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Introducing TraceVista · ELLIS</title>
+<meta name="description" content="TraceVista organizes long agent trajectories into a hierarchy of summaries linked to the original records. Follow a decision from the final result back to the evidence available at the time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="site.css">
+<style>
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.col { margin-inline: auto; box-sizing: content-box; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.col { max-width: 700px; }
+
+
+.post-head { padding-block: 56px 12px; }
+.post-head .date { font-family: var(--font-mono); font-size: .78rem; color: var(--faint); margin-top: 28px; }
+.post-head h1 { font-size: clamp(2rem, 4.4vw, 2.75rem); letter-spacing: -.03em; line-height: 1.12; margin-top: 10px; }
+.post-head .abstract { color: var(--ink); font-size: 1.2rem; line-height: 1.55; margin-top: 20px; }
+.links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 18px; font-size: .9rem; }
+.links a { color: var(--accent); text-decoration: none; font-weight: 500; }
+.links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.article h2 { font-size: var(--step-2); margin: 64px 0 0; }
+.article p.t { color: var(--muted); line-height: 1.75; margin-top: 16px; }
+.article p.t b { color: var(--ink); font-weight: 600; }
+.article .caption a, .article p.t a { color: var(--accent); text-underline-offset: 3px; }
+
+
+.trace, .demo { margin: 26px 0 0; }
+.comparison { max-width: 1000px; margin: 30px auto 0; padding-inline: 16px; }
+.comparison a, .demo video { display: block; }
+.comparison img, .demo video { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--line); background: white; }
+.comparison .caption { max-width: 700px; margin-inline: auto; }
+.evidence { margin: 24px 0; }
+.evidence table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .94rem; line-height: 1.4; }
+.evidence th, .evidence td { text-align: right; padding: 11px 8px; border-bottom: 1px solid var(--line); }
+.evidence th { font-weight: 500; }
+.evidence tr > :first-child { text-align: left; padding-left: 0; }
+.evidence tr > :last-child { padding-right: 0; }
+.evidence thead th { color: var(--muted); font-size: .86em; vertical-align: bottom; }
+@media (max-width: 480px) {
+  .evidence table { font-size: .82rem; }
+  .evidence th, .evidence td { padding: 9px 4px; }
+}
+.article .thanks { border-top: 1px solid var(--line); margin-top: 40px; padding-top: 22px; font-size: .94rem; }
+.article .thanks a { color: inherit; }
+
+.explorer { border: 1px solid var(--line); border-radius: 14px; padding: 20px; background: var(--figure-bg); color: #171923; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.toolbar strong { font-size: .94rem; font-weight: 600; }
+.switch { display: flex; padding: 3px; background: #f0f1f6; border-radius: 8px; }
+.switch label { position: relative; cursor: pointer; font-size: .8rem; font-weight: 500; color: #515668; padding: 6px 12px; border-radius: 6px; }
+.switch input { position: absolute; opacity: 0; }
+.switch label:has(:checked) { background: white; box-shadow: 0 1px 3px #15163820; color: #3827ae; }
+.switch label:has(:focus-visible) { outline: 2px solid #5a48d6; }
+.map { position: relative; height: 224px; margin: 18px 0; background: radial-gradient(#e7e8ef .85px, transparent 1px) center / 14px 14px; }
+.map svg { position: absolute; width: 100%; height: 100%; fill: none; stroke-width: 2; }
+.node { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%,-50%); width: 22%; background: #f7f7ff; border: 1px solid #c1bbf0; border-radius: 10px; text-align: center; padding: 9px 0; }
+.node b { display: block; font-size: .8rem; font-weight: 500; }
+.node span { display: block; font-size: 1.28rem; font-weight: 600; letter-spacing: -.03em; line-height: 1.4; }
+.v1 { --x: 12%; --y: 50%; }
+.v2 { --x: 42%; --y: 50%; }
+.v3 { --x: 83%; --y: 25%; border-color: #eab89b; background: #fff5ee; color: #993d12; }
+.v4 { --x: 83%; --y: 75%; border-color: #79c7ba; background: #ebf9f6; color: #07695e; }
+.explorer:has(#order:checked) .v2 { --x: 37.33%; }
+.explorer:has(#order:checked) .v3 { --x: 62.67%; --y: 50%; }
+.explorer:has(#order:checked) .v4 { --x: 88%; --y: 50%; }
+.explorer:has(#order:checked) .tree, .explorer:has(#tree:checked) .order { display: none; }
+.readout { font-size: .94rem; line-height: 1.5; color: #454b59; }
+.readout b { color: #171923; }
+.article details { margin-top: 20px; padding: 14px 18px; background: var(--surface); border-radius: 10px; font-size: .94rem; }
+.article summary { cursor: pointer; font-weight: 500; }
+.article pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 14px 0 0; font-size: .92em; }
+.article details p.t { font-size: .9rem; }
+@media (max-width: 600px) {
+  .explorer { padding: 14px; }
+  .map { height: 182px; margin: 12px 0; }
+  .node { padding: 7px 0; border-radius: 7px; }
+  .node b { font-size: .75rem; }
+  .node span { font-size: clamp(.72rem, 3vw, 1rem); }
+  .switch label { padding: 7px 10px; }
+}
+</style>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+  </defs>
+</svg>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="ELLIS"><span class="brand-lockup" aria-hidden="true"></span></a>
+    <nav class="nav-links" aria-label="Site">
+      <a href="index.html#projects">Projects</a>
+      <a href="index.html#latest">Blogs</a>
+    </nav>
+    <a class="nav-gh" href="https://github.com/ellis-x/ELLIS" aria-label="ELLIS on GitHub"><svg width="15" height="15" aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span></a>
+  </div>
+</header>
+
+
+<main class="article">
+  <header class="col post-head">
+    <a class="back" href="blog.html">← Blog</a>
+    <div class="date">Project · December 2026</div>
+    <h1>Introducing TraceVista</h1>
+    <p class="abstract">TraceVista is an open-source visualization system for understanding agent trajectories. It lets you examine an agent’s work at the level of detail your question requires, from the final outcome to the original execution records.</p>
+    <div class="links">
+      <a href="https://tracevista.pages.dev/">Try TraceVista ↗</a>
+      <a href="https://github.com/ellis-x/TraceVista">GitHub ↗</a>
+      <a href="#contribute">Share a trajectory ↓</a>
+    </div>
+  </header>
+  <div class="col">
+    <p class="t">As language agents become more capable, our role shifts from executing tasks to understanding, reviewing, and guiding how agents carry them out. <a href="https://x.com/karpathy/status/2105819303471976479">Andrej Karpathy</a> anticipated this shift when he wrote, “We’ll be spending a lot more time trying to understand the outputs of language models.”</p>
+    <p class="t">When we ask an agent to make a program faster, we give it a goal and leave many decisions open. Which approaches should it explore? When should it abandon one of them? What evidence would justify keeping a change?</p>
+    <p class="t">We can usually see the final code and how fast it runs. The decisions that led to it are harder to recover. A test result may appear thousands of lines before the agent acts on it. An alternative that took hours to explore may leave no trace in the final code.</p>
+    <p class="t">Under pressure to deliver, we have limited time to reconstruct these connections. The gaps in our understanding accumulate as <b>cognitive debt</b>. The next person to work on the program may have to repeat an experiment simply to find out why an earlier approach was discarded.</p>
+  </div>
+  <figure class="comparison">
+    <a href="assets/tracevista-log-vs-story.png" aria-label="Open the full-size comparison of the log and TraceVista">
+      <img src="assets/tracevista-log-vs-story.png" width="1900" height="645" alt="The same Pi Agent run shown as a dense JSON log and as a TraceVista story beside a branching version map.">
+    </a>
+    <figcaption class="caption">The same Pi Agent trajectory in two representations. The execution log on the left contains 2.26 million characters. On the right, TraceVista shows the outcome alongside the versions the agent explored.</figcaption>
+  </figure>
+  <div class="col">
+    <h2>Hierarchical cognitive compression</h2>
+    <p class="t">A summary can reduce the time it takes to read a trajectory. But if checking a single claim still requires searching the entire log, we have little basis for deciding whether to accept it. <b>Reading less should not mean trusting more.</b></p>
+    <p class="t">We designed TraceVista around how we review complex work. We start with the outcome, follow the decisions that shaped it, and look for the original evidence wherever a question arises.</p>
+    <p class="t">We call this approach <b>hierarchical cognitive compression</b>. An <a href="https://github.com/ellis-x/TraceVista/tree/main/skills/tracevista-skill">Agent Skill</a> organizes a run into linked summaries at different levels of detail. A reader can expand one decision all the way down to the original records while keeping the rest of the run in view.</p>
+
+    <h2>Which changes made it into the final version?</h2>
+    <p class="t">We asked <a href="https://tracevista.pages.dev/?example=pi-agent-lora">Pi Agent</a> to speed up a computation on a GPU. The program slowed down when the agent added a cache to avoid repeating work. Its very next version was the fastest of the run. Had the agent fixed the cache or abandoned it?</p>
+    <p class="t">TraceVista gives us two ways to read the same run. <b>Execution order</b> shows what happened next. The <b>Version tree</b> shows which earlier version each change built on.</p>
+    <figure class="trace">
+      <div class="explorer">
+        <div class="toolbar">
+          <strong>Pi Agent · Four attempts</strong>
+          <div class="switch" role="group" aria-label="Show submissions by">
+            <label><input id="order" type="radio" name="view" checked>Execution order</label>
+            <label><input id="tree" type="radio" name="view">Version tree</label>
+          </div>
+        </div>
+        <div class="map" aria-label="Four versions of the same program">
+          <svg viewBox="0 0 600 224" preserveAspectRatio="none" aria-hidden="true">
+            <path class="tree" stroke="#9589de" d="M72 112H252"/>
+            <path class="tree" stroke="#dc895e" d="M252 112H335C385 112 355 56 410 56H498"/>
+            <path class="tree" stroke="#269988" d="M252 112H335C385 112 355 168 410 168H498"/>
+            <path class="order" stroke="#9589de" d="M72 112H528"/>
+          </svg>
+          <div class="node v1"><b>V1</b><span>First try</span></div>
+          <div class="node v2"><b>V2</b><span>Faster</span></div>
+          <div class="node v3"><b>V3</b><span>Cache</span></div>
+          <div class="node v4"><b>V4</b><span>Final</span></div>
+        </div>
+        <div class="readout" aria-live="polite">
+          <p class="tree"><b>Both branches start at V2.</b> The agent set the cache aside and returned to the earlier code to build the final version.</p>
+          <p class="order"><b>The final version followed the cache experiment.</b> Switch to the version tree to see whether it inherited that change.</p>
+        </div>
+      </div>
+      <figcaption class="caption">Two views of the same four attempts, simplified from the <a href="https://tracevista.pages.dev/?example=pi-agent-lora">Pi Agent trajectory</a>.</figcaption>
+    </figure>
+
+    <p class="t">The tree shows that the cache never made it into the final version. To find out why, we expanded the discarded branch in <b>Story</b> until we reached the tests the agent ran. <b>Map</b> highlighted each step as we read, so we could see where the experiment fit into the rest of the run.</p>
+    <figure class="demo">
+      <video controls playsinline muted preload="metadata" aria-label="Moving between levels of detail in TraceVista" src="assets/tracevista-semantic-zoom.mp4"></video>
+      <figcaption class="caption">From a system state, expand a work phase, inspect an individual action, and open the original records behind it.</figcaption>
+    </figure>
+    <p class="t">One test on that branch showed a speedup. We selected the experiment and asked in <b>Chat</b> why the agent had abandoned a promising change. The answer linked us to two tests that differed in a crucial detail. The cache helped when the test reused the same input objects. When the test cycled through different objects, the cache slowed the program down.</p>
+    <p class="t">That gave us a specific question to investigate before revisiting the idea. How often does the program reuse the same objects in practice?</p>
+    <figure class="demo">
+      <video controls playsinline muted preload="metadata" aria-label="Following a citation from a chat answer to the supporting action" src="assets/tracevista-node-chat.mp4"></video>
+      <figcaption class="caption">Following a citation in Chat opens the relevant action in Story and Map, where the original records are available for inspection.</figcaption>
+    </figure>
+
+    <h2>Did the evidence support the agent’s decision?</h2>
+    <p class="t">In a <a href="https://tracevista.pages.dev/?example=posttrainbench-fable5-aime">PostTrainBench run</a>, Claude Code trained several versions of a model to solve math problems. The version tree showed a change of plan near the end of the run. After preparing one model for submission, the agent switched back to an earlier one.</p>
+    <p class="t">We selected the switch and asked what prompted it. The citations in TraceVista’s answer took us straight to two places in a log of 905 records. We could compare the agent’s claim that the earlier model solved <b>“twice as many problems per run”</b> with the test output it had just read.</p>
+    <p class="t">The two models solved about the same number of problems per run. The earlier model had twice as many problems it solved <em>every time</em>. The distinction between consistency and average performance was clear in the test output and easy to miss in the agent’s explanation.</p>
+    <details>
+      <summary>Compare the agent’s claim with the original test results</summary>
+      <figure class="evidence">
+        <table aria-label="Evidence available before the model switch, record E836">
+          <thead><tr><th scope="col">Model</th><th scope="col">Passes</th><th scope="col">Correct<br>responses</th><th scope="col">Problems solved<br>on every pass</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Checkpoint 840</th><td>3</td><td>20/90</td><td>3</td></tr>
+            <tr><th scope="row">soup_last3</th><td>2</td><td>14/60</td><td>6</td></tr>
+          </tbody>
+        </table>
+        <figcaption class="caption">Evidence available before the switch (E836). Each pass covered the same 30 AIME problems.</figcaption>
+      </figure>
+      <p class="t">The agent chose <code>soup_last3</code> over checkpoint 840. The two models averaged 7 and 6.7 correct answers per pass, respectively. The counts of 6 and 3 in the last column refer to problems solved on every pass. The chosen model had also faced one fewer pass.</p>
+      <p class="t">The first two lines of the original output (E836) show both measures.</p>
+      <pre><code>ckpt840: runs=3 pooled=20/90 (22.2%) always-solved=3 sometimes=7 -&gt; stable=[&#x27;0&#x27;, &#x27;15&#x27;, &#x27;5&#x27;]
+soup_last3: runs=2 pooled=14/60 (23.3%) always-solved=6 sometimes=2 -&gt; stable=[&#x27;0&#x27;, &#x27;15&#x27;, &#x27;16&#x27;, &#x27;2&#x27;, &#x27;3&#x27;, &#x27;5&#x27;]</code></pre>
+    </details>
+    <p class="t">Switching back to <b>Execution order</b> revealed one more detail. The agent ran the final test of its chosen model <em>after</em> making the switch. We could now distinguish the evidence it had when it made the decision from what it learned afterward.</p>
+    <p class="t">In the first run, following a branch helped us recover an idea that had disappeared from the code. In the second, following a citation let us challenge the agent’s explanation. In both cases, the summary helped us decide where to look. The original records let us judge what to believe.</p>
+
+    <h2 id="contribute">Explore and share trajectories</h2>
+    <p class="t">TraceVista is open source. Our <a href="https://tracevista.pages.dev/#examples">example collection</a> spans coding, research, and creative work. You can also use <a href="https://github.com/ellis-x/TraceVista/tree/main/skills/tracevista-skill">tracevista-skill</a> to convert a run of your own and open it in the viewer.</p>
+    <p class="t">We welcome trajectories from your research or everyday work. When you share a run, tell us which decision you wanted to understand and what was difficult to verify. Our paper will discuss each accepted trajectory alongside its source publication.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/Superone77/TraceVista-examples#submit-a-trajectory">Contribute a trajectory ↗</a>
+      <a class="btn" href="https://tracevista.pages.dev/#examples">Browse examples ↗</a>
+    </div>
+    <p class="t thanks">Special thanks to <a href="https://github.com/chenxiachan">Xia Chen</a> for contributing to TraceVista. His project <a href="https://github.com/chenxiachan/thoughtdag">ThoughtDAG</a> inspired the way we use zoom to move between levels of detail.</p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="ELLIS"><span class="brand-lockup" aria-hidden="true"></span></a>
+    <span>Expect more from your agents.</span>
+    <nav aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="blog.html">Blog</a>
+      <a href="https://github.com/ellis-x/ELLIS">GitHub</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

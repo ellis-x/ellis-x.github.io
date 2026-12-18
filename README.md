@@ -10,6 +10,7 @@ It is a plain static site with no build step. Every page is a single HTML file t
 |---|---|
 | `index.html` | Home page with the hero, the three projects and the latest posts |
 | `blog.html` | Index of all posts and projects |
+| `post-tracevista.html` | TraceVista introduction with an interactive Pi Agent example |
 | `post-infraevolve.html` | InfraEvolve technical report |
 | `post-inkling2-engine.html` | Inkling-2-Mini demo video |
 | `site.css` | Shared design tokens, navigation, post list and footer |
